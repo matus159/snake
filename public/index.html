@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.72">
+  <meta name="snake-version" content="1.99.73">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -9756,6 +9756,19 @@
       function runningAsApp() {
         return topWin.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches
           || topWin.navigator.standalone === true;
+      }
+
+      // Odkaz na War: v nainstalované aplikaci se otevře v prohlížeči (ne uvnitř aplikace),
+      // na webu se stránka přepne ve stejném okně.
+      const shopWarLink = document.querySelector('.shop-war-link');
+      if (shopWarLink) {
+        shopWarLink.addEventListener('click', (e) => {
+          if (!runningAsApp()) return;
+          e.preventDefault();
+          const w = topWin.open(shopWarLink.href, '_blank');
+          if (w) w.opener = null;
+          else topWin.location.href = shopWarLink.href;
+        });
       }
 
       function installStore(key, value) {
