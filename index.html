@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.69">
+  <meta name="snake-version" content="1.99.72">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -969,7 +969,26 @@
       transform: translateX(-35px);
     }
 
+    .shop-war-link {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 2px solid #ff4d6d;
+      background: rgba(255, 77, 109, 0.15);
+      color: #ffd6de !important;
+      font-weight: bold;
+      font-size: 0.95rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .shop-war-link:hover {
+      background: rgba(255, 77, 109, 0.3);
+    }
     .shop-footer {
+      position: relative;
       width: 100%;
       display: flex;
       justify-content: flex-start;
@@ -4925,6 +4944,7 @@
         </div>
         <div class="shop-footer">
           <button class="btn" id="shopBackBtn">Zpět</button>
+          <a class="shop-war-link" href="https://war-adamini.pages.dev/" target="_top">⚔️ war-adamini.pages.dev</a>
         </div>
       </div>
     </div>
@@ -6328,8 +6348,16 @@
           transferMsg.textContent = 'Server není dostupný, zkus to za chvíli.';
           return;
         }
-        // Nic se neztratí: víc diamantů vyhraje a hadi z obou zařízení se sečtou.
-        const local = currentProgress();
+        // Stejný účet (stejné jméno) z jiného zařízení: nic se neztratí – víc diamantů vyhraje
+        // a hadi z obou zařízení se sečtou. Jiný účet: vezme se jen jeho postup a předchozí
+        // účet si nechá svoje diamanty i hady (nic se mezi účty nepřenese).
+        const sameAccount = getProfileId(data.name) === getProfileId(playerName);
+        // předchozí účet ještě jednou uložit na server, ať má přesně to, co měl
+        if (!sameAccount) {
+          uploadProgress();
+          flushDiamondReport();
+        }
+        const local = sameAccount ? currentProgress() : defaultProfile();
         const merged = {
           diamanty: Math.max(local.diamanty, data.progress.diamanty),
           wardrobe: [...new Set([...data.progress.wardrobe, ...local.wardrobe])],
@@ -6340,6 +6368,9 @@
           accLvl: maxLevels(local.accLvl, data.progress.accLvl),
           cnt: maxCnt(local.cnt, data.progress.cnt),
           badgeRew: maxLevels(local.badgeRew, data.progress.badgeRew),
+          advent: [...new Set([...(data.progress.advent || []), ...(local.advent || [])])],
+          freeEggs: Math.max(local.freeEggs || 0, data.progress.freeEggs || 0),
+          freeSpins: Math.max(local.freeSpins || 0, data.progress.freeSpins || 0),
         };
         playerName = data.name;
         localStorage.setItem(PLAYER_NAME_KEY, playerName);
