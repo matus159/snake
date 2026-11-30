@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.78">
+  <meta name="snake-version" content="1.99.79">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -4633,6 +4633,13 @@
       text-align: center;
     }
 
+    #gameOverOverlay .snake-length-result {
+      margin: 0 0 0.5rem;
+      font-weight: 800;
+      color: #00ff88 !important;
+    }
+    #gameOverOverlay .snake-length-result[hidden] { display: none; }
+
     .record-box {
       margin: 0.2rem 0 0.8rem;
       text-align: center;
@@ -4963,6 +4970,7 @@
         <h2>Konec hry</h2>
         <p>Diamanty: <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span id="finalDiamanty">0</span></p>
         <p id="zombieResult" hidden></p>
+        <p id="snakeLengthResult" class="snake-length-result" hidden></p>
         <p class="acc-result acc-bonus-line" id="accBonusLine" hidden></p>
         <p class="acc-result acc-total-line" id="accTotalLine" hidden></p>
         <div class="record-box" id="recordBox" hidden>
@@ -7912,6 +7920,24 @@
         ctx.fillText(`🧟 Zabito: ${zombiesKilled}`, 12, 22);
       }
 
+      // Jen pro hráče Matus: délka hada během hry (vpravo nahoře) a na konci hry.
+      const SNAKE_LENGTH_PLAYERS = ['matus'];
+      function showsSnakeLength() {
+        return SNAKE_LENGTH_PLAYERS.includes(getProfileId(playerName));
+      }
+      function drawSnakeLengthHud() {
+        ctx.font = 'bold 15px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#00ff88';
+        ctx.fillText(`🐍 Délka: ${snake.length}`, GAME_W - 12, 22);
+        ctx.textAlign = 'left';
+      }
+      function showSnakeLengthResult() {
+        const el = document.getElementById('snakeLengthResult');
+        el.hidden = !showsSnakeLength();
+        if (!el.hidden) el.textContent = `🐍 Délka hada: ${snake.length}`;
+      }
+
       function showZombieResult() {
         const el = document.getElementById('zombieResult');
         if (!zombieMode) {
@@ -8194,6 +8220,7 @@
         // svatozář a rohy jsou nad hlavou – jméno o kousek výš
         drawPlayerNameAboveHead(head, extraLift);
         if (zombieMode) drawZombieHud();
+        if (showsSnakeLength()) drawSnakeLengthHud();
       }
 
       // Nakreslí hada s jeho barvou (skinem) a doplňky – pro jednoho hráče i pro hru více hráčů.
@@ -8763,6 +8790,7 @@
         saveProgress();
         finalDiamantyEl.textContent = diamanty;
         showZombieResult();
+        showSnakeLengthResult();
         refreshCurrencyUI();
         reportPlayerName();
         gameOverOverlay.classList.add('visible');
