@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.74">
+  <meta name="snake-version" content="1.99.75">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -3824,9 +3824,82 @@
     }
 
     @keyframes lbRowIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateX(-14px); }
       to { opacity: 1; transform: none; }
     }
+
+    /* stupně vítězů (1.–3. místo) */
+    .lb-podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      margin: 0.2rem 0 0.7rem;
+    }
+    .lb-podium:empty { display: none; }
+    .lb-pod {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      animation: lbPodIn 0.6s cubic-bezier(.2, 1.4, .5, 1) both;
+    }
+    .lb-pod.silver { animation-delay: 0.12s; }
+    .lb-pod.bronze { animation-delay: 0.22s; }
+    @keyframes lbPodIn { from { opacity: 0; transform: translateY(30px) scale(0.9); } }
+    .lb-pod-medal { font-size: 34px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6)); }
+    .lb-pod.gold .lb-pod-medal { font-size: 44px; animation: lbMedal 2.4s ease-in-out infinite; }
+    @keyframes lbMedal { 50% { transform: translateY(-4px) rotate(-6deg); } }
+    .lb-pod-name {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 900;
+      font-size: 0.95em;
+    }
+    .lb-pod.mine .lb-pod-name::after { content: ' (ty)'; color: #00ff88; font-size: 0.75em; }
+    .lb-pod-val { font-weight: 900; color: #00d9ff; font-size: 0.9em; white-space: nowrap; }
+    .lb-pod-step {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-radius: 12px 12px 4px 4px;
+      display: flex;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    .lb-pod.gold .lb-pod-step { height: 92px; background: linear-gradient(#f7d24a, #b8860b); }
+    .lb-pod.silver .lb-pod-step { height: 66px; background: linear-gradient(#e3e7ee, #8e97a6); }
+    .lb-pod.bronze .lb-pod-step { height: 48px; background: linear-gradient(#e2a26a, #8a5226); }
+    .lb-pod-step::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-20deg);
+      animation: lbShine 3.2s ease-in-out infinite;
+    }
+    .lb-pod.silver .lb-pod-step::after { animation-delay: 0.8s; }
+    .lb-pod.bronze .lb-pod-step::after { animation-delay: 1.6s; }
+    @keyframes lbShine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+    .lb-pod.empty { opacity: 0.45; cursor: default; }
+    .lb-pod.empty .lb-pod-name { font-weight: 600; color: #a8aec8; }
+    /* proužek: kolik má hráč diamantů oproti prvnímu */
+    .leaderboard-box .lb-name-wrap { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+    .leaderboard-box .lb-mini { display: block; width: 120px; max-width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .leaderboard-box .lb-mini i { display: block; height: 100%; background: linear-gradient(90deg, #00d9ff, #00ff88); }
 
     /* první tři místa: barevné karty */
     .leaderboard-box li.lb-top {
@@ -4018,6 +4091,14 @@
       .leaderboard-box li.lb-top {
         padding: 0.3rem 0.7rem;
       }
+
+      .lb-podium { margin-bottom: 0.4rem; }
+      .lb-pod-medal { font-size: 22px; }
+      .lb-pod.gold .lb-pod-medal { font-size: 28px; }
+      .lb-pod-step { font-size: 18px; padding-top: 2px; }
+      .lb-pod.gold .lb-pod-step { height: 46px; }
+      .lb-pod.silver .lb-pod-step { height: 34px; }
+      .lb-pod.bronze .lb-pod-step { height: 24px; }
 
       .leaderboard-box .lb-mine {
         margin: 0.3rem -1rem 0;
@@ -4743,6 +4824,7 @@
         <div class="leaderboard-box">
           <h2>🏆 Žebříček</h2>
           <p class="lb-sub" id="leaderboardSub"></p>
+          <div class="lb-podium" id="leaderboardPodium"></div>
           <ol id="leaderboardList"></ol>
           <div class="lb-mine" id="leaderboardMine" hidden></div>
         </div>
@@ -6665,6 +6747,8 @@
         leaderboardList.innerHTML = '<li class="lb-empty">Načítám…</li>';
         const lbSub = document.getElementById('leaderboardSub');
         const lbMine = document.getElementById('leaderboardMine');
+        const lbPodium = document.getElementById('leaderboardPodium');
+        lbPodium.replaceChildren();
         lbSub.textContent = '';
         lbMine.hidden = true;
         let players;
@@ -6704,11 +6788,40 @@
             : `Tvoje místo: ${myIndex + 1}. z ${players.length} · do ${myIndex}. místa ti chybí ${fmt(players[myIndex - 1].diamanty - players[myIndex].diamanty + 1)} 💎`;
           lbMine.hidden = false;
         }
+        // stupně vítězů: 2. – 1. – 3.
+        const medals = ['🥇', '🥈', '🥉'];
+        const podCls = ['gold', 'silver', 'bronze'];
+        [1, 0, 2].forEach((i) => {
+          const p = players[i];
+          const pod = document.createElement('div');
+          pod.className = `lb-pod ${podCls[i]}${p ? '' : ' empty'}${i === myIndex ? ' mine' : ''}`;
+          const medal = document.createElement('span');
+          medal.className = 'lb-pod-medal';
+          medal.textContent = medals[i];
+          const name = document.createElement('span');
+          name.className = 'lb-pod-name';
+          const val = document.createElement('span');
+          val.className = 'lb-pod-val';
+          if (p) {
+            setNameWithBadge(name, p.name);
+            applyNameStyle(name, p.nameStyle);
+            val.textContent = `💎 ${fmt(p.diamanty)}`;
+            pod.addEventListener('click', () => openProfile(p.name, 'leaderboard', { rank: i + 1, diamanty: p.diamanty, nameStyle: p.nameStyle }));
+          } else {
+            name.textContent = 'volné místo';
+          }
+          const step = document.createElement('div');
+          step.className = 'lb-pod-step';
+          step.textContent = String(i + 1);
+          pod.append(medal, name, val, step);
+          lbPodium.append(pod);
+        });
+        const topDia = Math.max(1, players[0].diamanty);
         players.forEach((p, i) => {
+          if (i < 3) return;
           const li = document.createElement('li');
-          if (i < 3) li.className = `lb-top lb-top-${i + 1}`;
           if (i === myIndex) li.classList.add('lb-me');
-          if (i < 25) li.style.animationDelay = `${i * 0.03}s`;
+          if (i < 28) li.style.animationDelay = `${(i - 3) * 0.025}s`;
           const name = document.createElement('span');
           name.className = 'lb-name';
           setNameWithBadge(name, p.name);
@@ -6718,7 +6831,13 @@
           rank.textContent = i < 3 ? String(i + 1) : `${i + 1}.`;
           const left = document.createElement('span');
           left.className = 'lb-left';
-          left.append(rank, name);
+          const nameWrap = document.createElement('span');
+          nameWrap.className = 'lb-name-wrap';
+          const mini = document.createElement('i');
+          mini.className = 'lb-mini';
+          mini.innerHTML = `<i style="width:${Math.round((p.diamanty / topDia) * 100)}%"></i>`;
+          nameWrap.append(name, mini);
+          left.append(rank, nameWrap);
           if (i === myIndex) {
             const you = document.createElement('span');
             you.className = 'lb-you';
