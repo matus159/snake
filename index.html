@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.79">
+  <meta name="snake-version" content="1.99.80">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -7925,17 +7925,30 @@
       function showsSnakeLength() {
         return SNAKE_LENGTH_PLAYERS.includes(getProfileId(playerName));
       }
+      // rekord v délce hada (nejdelší had) – pamatuje se na tomhle zařízení
+      const LENGTH_RECORD_KEY = 'snake-length-record';
+      function readLengthRecord() {
+        try { return Number(localStorage.getItem(`${LENGTH_RECORD_KEY}:${getProfileId(playerName)}`)) || 0; } catch { return 0; }
+      }
       function drawSnakeLengthHud() {
         ctx.font = 'bold 15px "JetBrains Mono", monospace';
         ctx.textAlign = 'right';
         ctx.fillStyle = '#00ff88';
         ctx.fillText(`🐍 Délka: ${snake.length}`, GAME_W - 12, 22);
+        ctx.fillStyle = '#ffd700';
+        ctx.fillText(`🏆 Rekord: ${Math.max(readLengthRecord(), snake.length)}`, GAME_W - 12, 42);
         ctx.textAlign = 'left';
       }
       function showSnakeLengthResult() {
         const el = document.getElementById('snakeLengthResult');
         el.hidden = !showsSnakeLength();
-        if (!el.hidden) el.textContent = `🐍 Délka hada: ${snake.length}`;
+        if (el.hidden) return;
+        const best = readLengthRecord();
+        const isRecord = snake.length > best;
+        if (isRecord) {
+          try { localStorage.setItem(`${LENGTH_RECORD_KEY}:${getProfileId(playerName)}`, String(snake.length)); } catch {}
+        }
+        el.textContent = `🐍 Délka hada: ${snake.length} · 🏆 Rekord: ${Math.max(best, snake.length)}${isRecord && best > 0 ? ' – nový rekord!' : ''}`;
       }
 
       function showZombieResult() {
