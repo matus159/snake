@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.77">
+  <meta name="snake-version" content="1.99.78">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -4633,6 +4633,33 @@
       text-align: center;
     }
 
+    .record-box {
+      margin: 0.2rem 0 0.8rem;
+      text-align: center;
+      animation: recordPop 0.5s cubic-bezier(.2, 1.4, .5, 1) both;
+    }
+    .record-box[hidden] { display: none; }
+    @keyframes recordPop { from { opacity: 0; transform: scale(0.6); } }
+    .record-box .record-title {
+      margin: 0 0 0.5rem;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #ffd700 !important;
+      text-shadow: 0 0 14px rgba(255, 215, 0, 0.6);
+    }
+    .record-box .record-share-btn {
+      background: linear-gradient(90deg, #ff9f1c, #ff4d6d) !important;
+      color: #fff !important;
+      animation: recordPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes recordPulse { 50% { transform: scale(1.06); box-shadow: 0 0 18px rgba(255, 120, 80, 0.7); } }
+    .record-box .record-msg {
+      margin: 0.35rem 0 0;
+      min-height: 1em;
+      font-size: 0.85rem;
+      color: #00ff88 !important;
+    }
+
     .game-over-actions {
       display: flex;
       gap: 0.6rem;
@@ -4938,6 +4965,11 @@
         <p id="zombieResult" hidden></p>
         <p class="acc-result acc-bonus-line" id="accBonusLine" hidden></p>
         <p class="acc-result acc-total-line" id="accTotalLine" hidden></p>
+        <div class="record-box" id="recordBox" hidden>
+          <p class="record-title">🎉 Nový rekord: <span id="recordScore">0</span> bodů!</p>
+          <button class="btn record-share-btn" id="recordShareBtn">📤 Sdílet rekord</button>
+          <p class="record-msg" id="recordMsg"></p>
+        </div>
         <div class="game-over-actions">
           <button class="btn" id="restartBtn">Hrát znovu</button>
           <button class="btn" id="gameOverMenuBtn">Hlavní nabídka</button>
@@ -7643,6 +7675,7 @@
         restoreDiamanty();
         lastUploadedProgress = '';
         syncProgressFromServer();
+        seedRecordFromServer();
         reportPlayerName(true);
         watchRobine();
         updateAppInstall();
@@ -8578,6 +8611,143 @@
 
       const finalDiamantyEl = document.getElementById('finalDiamanty');
 
+      // Rekord (nejlepší skóre v jedné hře) – pamatuje se pro každého hráče na tomhle zařízení.
+      // Když ho hráč překoná, na konci hry se ukáže „Nový rekord“ a tlačítko Sdílet (jako v Duolingu).
+      const RECORDS_KEY = 'snake-records';
+      const RECORD_MIN = 10; // malé skóre (prvních pár her) se jako rekord neslaví
+      function readRecord(id) {
+        try {
+          const v = JSON.parse(localStorage.getItem(RECORDS_KEY) || '{}')[id];
+          return typeof v === 'number' ? v : null;
+        } catch {
+          return null;
+        }
+      }
+      function writeRecord(id, value) {
+        try {
+          const all = JSON.parse(localStorage.getItem(RECORDS_KEY) || '{}');
+          all[id] = value;
+          localStorage.setItem(RECORDS_KEY, JSON.stringify(all));
+        } catch {}
+      }
+      // Hráč ještě nemá rekord uložený tady → vezme se nejlepší skóre ze serveru (z profilu).
+      async function seedRecordFromServer() {
+        const id = getProfileId(playerName);
+        if (!id || readRecord(id) !== null) return;
+        try {
+          const res = await fetch(`/api/hra/profile?name=${encodeURIComponent(playerName)}`, { cache: 'no-store' });
+          const best = res.ok ? Number((await res.json()).bestScore) || 0 : 0;
+          if (readRecord(id) === null) writeRecord(id, best);
+        } catch {}
+      }
+      let lastRecord = 0;
+      function checkRecord() {
+        const box = document.getElementById('recordBox');
+        box.hidden = true;
+        const id = getProfileId(playerName);
+        if (!id || gameMode !== 'single') return;
+        const prev = readRecord(id);
+        if (prev !== null && gameScore <= prev) return;
+        writeRecord(id, gameScore);
+        // první uložení (bez známého rekordu) se neslaví
+        if (prev === null || gameScore < RECORD_MIN) return;
+        lastRecord = gameScore;
+        document.getElementById('recordScore').textContent = String(gameScore);
+        document.getElementById('recordMsg').textContent = '';
+        box.hidden = false;
+      }
+
+      // Obrázek s rekordem ke sdílení (čtverec 1080×1080).
+      function makeRecordImage(points) {
+        const c = document.createElement('canvas');
+        c.width = 1080;
+        c.height = 1080;
+        const g = c.getContext('2d');
+        const bg = g.createLinearGradient(0, 0, 1080, 1080);
+        bg.addColorStop(0, '#1a1030');
+        bg.addColorStop(1, '#0a1a2a');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 1080, 1080);
+        // kostky na pozadí
+        for (let i = 0; i < 40; i++) {
+          g.fillStyle = `hsla(${Math.random() * 360}, 85%, 55%, 0.18)`;
+          g.fillRect(Math.floor(Math.random() * 29) * 36, Math.floor(Math.random() * 29) * 36, 32, 32);
+        }
+        g.textAlign = 'center';
+        g.fillStyle = '#00d9ff';
+        g.font = 'bold 64px monospace';
+        g.fillText('Had – sbírej kostky', 540, 150);
+        g.fillStyle = '#ffd700';
+        g.font = 'bold 84px sans-serif';
+        g.fillText('🏆 Nový rekord!', 540, 300);
+        g.save();
+        g.shadowColor = 'rgba(255, 215, 0, 0.8)';
+        g.shadowBlur = 40;
+        g.fillStyle = '#ffffff';
+        g.font = 'bold 260px monospace';
+        g.fillText(String(points), 540, 590);
+        g.restore();
+        g.fillStyle = '#c9cde0';
+        g.font = 'bold 56px monospace';
+        g.fillText('bodů', 540, 670);
+        // had
+        const cell = 54;
+        const startX = 540 - cell * 4;
+        for (let k = 0; k < 8; k++) {
+          const t = k / 7;
+          g.fillStyle = `rgb(${Math.round(180 * t)}, ${Math.round(217 + 38 * t)}, ${Math.round(255 - 167 * t)})`;
+          g.fillRect(startX + (7 - k) * cell + 3, 730, cell - 6, cell - 6);
+        }
+        g.fillStyle = '#0a0a12';
+        g.beginPath();
+        g.arc(startX + 7 * cell + cell / 2, 730 + cell / 2 - 3, 9, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#00ff88';
+        g.font = 'bold 58px monospace';
+        g.fillText(playerName || '', 540, 890);
+        g.fillStyle = '#9aa0b4';
+        g.font = '40px monospace';
+        g.fillText('Překonáš mě? snake-adamini.pages.dev', 540, 990);
+        return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+      }
+
+      async function shareRecord() {
+        const msg = document.getElementById('recordMsg');
+        const url = 'https://snake-adamini.pages.dev/';
+        const text = `🏆 Můj nový rekord v Hadovi: ${lastRecord} bodů! Překonáš mě?`;
+        const nav = topWin.navigator;
+        try {
+          const blob = await makeRecordImage(lastRecord);
+          const file = blob && new File([blob], 'had-rekord.png', { type: 'image/png' });
+          if (file && nav.canShare && nav.canShare({ files: [file] })) {
+            await nav.share({ files: [file], text: `${text} ${url}` });
+            return;
+          }
+          if (nav.share) {
+            await nav.share({ title: 'Had – sbírej kostky', text, url });
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return; // hráč sdílení zavřel
+        }
+        // počítač bez sdílení: zkopírovat text a stáhnout obrázek
+        try {
+          await navigator.clipboard.writeText(`${text} ${url}`);
+          msg.textContent = '✅ Zkopírováno – vlož to kamarádovi do zprávy.';
+        } catch {
+          msg.textContent = `${text} ${url}`;
+        }
+        try {
+          const blob = await makeRecordImage(lastRecord);
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'had-rekord.png';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        } catch {}
+      }
+      document.getElementById('recordShareBtn').addEventListener('click', shareRecord);
+
       function gameOver() {
         tutorialOnLeaveGame();
         running = false;
@@ -8586,6 +8756,7 @@
         showShopMain();
         shopOverlay.classList.remove('visible');
         applyAccBonus();
+        checkRecord();
         cnt.hry++;
         bankScoreToDiamanty();
         checkBadgeRewards();
@@ -12207,6 +12378,7 @@
       loadPlayerProfile();
       restoreDiamanty();
       syncProgressFromServer();
+      seedRecordFromServer();
       updateOwnerPanel();
       maybeStartRobineTacos();
       updateAppInstall();
