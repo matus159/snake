@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.73">
+  <meta name="snake-version" content="1.99.74">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -3778,14 +3778,109 @@
       width: min(560px, 90%);
       max-height: calc(100% - 90px);
       overflow-y: auto;
-      padding: 1.2rem 1.6rem;
+      padding: 1.2rem 1.6rem 0;
       font-size: 1.1rem;
+      background: linear-gradient(180deg, rgba(255, 215, 0, 0.08), rgba(20, 20, 32, 0.92) 30%);
+      border: 2px solid rgba(255, 215, 0, 0.35);
+      border-radius: 18px;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.15), inset 0 0 20px rgba(0, 0, 0, 0.4);
     }
 
     .leaderboard-box h2 {
-      margin: 0 0 0.8rem;
+      margin: 0;
       color: #ffd700;
       text-align: center;
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.55);
+    }
+
+    .leaderboard-box .lb-sub {
+      margin: 0.15rem 0 0.8rem;
+      text-align: center;
+      font-size: 0.75em;
+      color: #9aa0b4;
+    }
+
+    .leaderboard-box ol li {
+      margin-bottom: 5px;
+      padding: 0.4rem 0.75rem;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+      animation: lbRowIn 0.35s ease-out both;
+    }
+
+    .leaderboard-box ol li:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(4px);
+    }
+
+    .leaderboard-box ol li.lb-empty {
+      background: none;
+      border: none;
+      cursor: default;
+      animation: none;
+    }
+
+    @keyframes lbRowIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* první tři místa: barevné karty */
+    .leaderboard-box li.lb-top {
+      padding: 0.55rem 0.85rem;
+      font-size: 1.08em;
+      font-weight: 700;
+    }
+
+    .leaderboard-box li.lb-top-1 {
+      background: linear-gradient(90deg, rgba(255, 215, 0, 0.3), rgba(255, 215, 0, 0.05));
+      border: 1px solid rgba(255, 215, 0, 0.7);
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.3);
+      font-size: 1.15em;
+    }
+
+    .leaderboard-box li.lb-top-2 {
+      background: linear-gradient(90deg, rgba(200, 200, 215, 0.28), rgba(200, 200, 215, 0.04));
+      border: 1px solid rgba(200, 200, 215, 0.6);
+    }
+
+    .leaderboard-box li.lb-top-3 {
+      background: linear-gradient(90deg, rgba(200, 118, 58, 0.3), rgba(200, 118, 58, 0.04));
+      border: 1px solid rgba(200, 118, 58, 0.65);
+    }
+
+    /* tvůj řádek */
+    .leaderboard-box li.lb-me {
+      border: 2px solid #00ff88;
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.35);
+    }
+
+    .leaderboard-box .lb-you {
+      flex: none;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #00ff88;
+      color: #062 !important;
+      text-shadow: none !important;
+      font-size: 0.65em;
+      font-weight: 800;
+    }
+
+    /* tvoje místo dole (pořád vidět) */
+    .leaderboard-box .lb-mine {
+      position: sticky;
+      bottom: 0;
+      margin: 0.4rem -1.6rem 0;
+      padding: 0.55rem 1rem;
+      text-align: center;
+      font-size: 0.85em;
+      font-weight: 700;
+      color: #00ff88;
+      background: rgba(10, 10, 18, 0.96);
+      border-top: 1px solid rgba(0, 255, 136, 0.35);
     }
 
     .leaderboard-box ol {
@@ -3906,17 +4001,27 @@
       }
 
       .leaderboard-box {
-        max-height: calc(100% - 60px);
-        padding: 0.5rem 1rem;
+        max-height: calc(100% - 30px);
+        padding: 0.5rem 1rem 0;
         font-size: 0.9rem;
       }
 
-      .leaderboard-box h2 {
-        margin-bottom: 0.3rem;
+      .leaderboard-box .lb-sub {
+        margin-bottom: 0.4rem;
       }
 
-      .leaderboard-box li {
-        padding: 0.1rem 0;
+      .leaderboard-box ol li {
+        padding: 0.2rem 0.6rem;
+        margin-bottom: 3px;
+      }
+
+      .leaderboard-box li.lb-top {
+        padding: 0.3rem 0.7rem;
+      }
+
+      .leaderboard-box .lb-mine {
+        margin: 0.3rem -1rem 0;
+        padding: 0.35rem 1rem;
       }
 
       .leaderboard-back {
@@ -4636,8 +4741,10 @@
       </div>
       <div id="leaderboardOverlay" class="overlay">
         <div class="leaderboard-box">
-          <h2>Žebříček</h2>
+          <h2>🏆 Žebříček</h2>
+          <p class="lb-sub" id="leaderboardSub"></p>
           <ol id="leaderboardList"></ol>
+          <div class="lb-mine" id="leaderboardMine" hidden></div>
         </div>
         <button type="button" class="btn leaderboard-back" id="leaderboardBackBtn">Zpět</button>
       </div>
@@ -6556,6 +6663,10 @@
 
       async function loadLeaderboard() {
         leaderboardList.innerHTML = '<li class="lb-empty">Načítám…</li>';
+        const lbSub = document.getElementById('leaderboardSub');
+        const lbMine = document.getElementById('leaderboardMine');
+        lbSub.textContent = '';
+        lbMine.hidden = true;
         let players;
         // Nové diamanty (třeba z právě dohrané hry) nejdřív poslat, ať žebříček ukazuje aktuální stav.
         if (playerName && diamanty !== lastReportedDiamanty) {
@@ -6584,8 +6695,20 @@
           leaderboardList.append(li);
           return;
         }
+        const fmt = (n) => Number(n).toLocaleString('cs-CZ');
+        lbSub.textContent = `${players.length} ${players.length === 1 ? 'hráč' : players.length < 5 ? 'hráči' : 'hráčů'} · klikni na hráče a uvidíš jeho profil`;
+        const myIndex = playerName ? players.findIndex((p) => p.name.toLowerCase() === playerName.toLowerCase()) : -1;
+        if (myIndex >= 0) {
+          lbMine.textContent = myIndex === 0
+            ? '👑 Jsi na 1. místě!'
+            : `Tvoje místo: ${myIndex + 1}. z ${players.length} · do ${myIndex}. místa ti chybí ${fmt(players[myIndex - 1].diamanty - players[myIndex].diamanty + 1)} 💎`;
+          lbMine.hidden = false;
+        }
         players.forEach((p, i) => {
           const li = document.createElement('li');
+          if (i < 3) li.className = `lb-top lb-top-${i + 1}`;
+          if (i === myIndex) li.classList.add('lb-me');
+          if (i < 25) li.style.animationDelay = `${i * 0.03}s`;
           const name = document.createElement('span');
           name.className = 'lb-name';
           setNameWithBadge(name, p.name);
@@ -6596,10 +6719,16 @@
           const left = document.createElement('span');
           left.className = 'lb-left';
           left.append(rank, name);
+          if (i === myIndex) {
+            const you = document.createElement('span');
+            you.className = 'lb-you';
+            you.textContent = 'TY';
+            left.append(you);
+          }
           const dia = document.createElement('span');
           dia.className = 'lb-dia';
           dia.innerHTML = '<svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg>';
-          dia.append(String(p.diamanty));
+          dia.append(fmt(p.diamanty));
           li.append(left, dia);
           li.dataset.name = p.name;
           li.addEventListener('click', () => openProfile(p.name, 'leaderboard', { rank: i + 1, diamanty: p.diamanty, nameStyle: p.nameStyle }));
