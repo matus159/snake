@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.86">
+  <meta name="snake-version" content="1.99.88">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -2869,6 +2869,18 @@
 
     #modeSelectOverlay {
       z-index: 30;
+      isolation: isolate;
+    }
+
+    /* Živé hlavní menu: v pozadí jezdí malí hadi a sbírají kostky */
+    .menu-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.4;
+      pointer-events: none;
     }
 
     /* Žebříček: tlačítko vpravo nahoře ve výběru režimu, po kliknutí vlastní obrazovka. */
@@ -5033,6 +5045,7 @@
       </div>
       <div class="tacos-countdown" id="tacosCountdown" role="status"></div>
       <div id="modeSelectOverlay" class="overlay visible">
+        <canvas class="menu-bg" id="menuBg" aria-hidden="true"></canvas>
         <button type="button" class="btn btn-small leaderboard-btn" id="leaderboardBtn">Žebříček</button>
         <button type="button" class="btn btn-small friends-btn" id="friendsBtn">Kamarádi<span class="friends-badge" id="friendsBadge" hidden></span></button>
         <button type="button" class="btn btn-small transfer-btn" id="transferBtn">Přenos</button>
@@ -5585,6 +5598,9 @@
       let direction = { x: 1, y: 0 };
       let nextDirection = { x: 1, y: 0 };
       let kostky = [];
+      // částečky a „+body“ při snězení kostky (drawEatEffects)
+      let eatParticles = [];
+      let eatPopups = [];
       let score = 0;
       // Skóre posbírané v jedné hře (score se průběžně mění na diamanty) a nejlepší hra.
       let gameScore = 0;
@@ -8332,6 +8348,8 @@
 
       function spawnKostky() {
         kostky = [];
+        eatParticles = [];
+        eatPopups = [];
         spawnOneKostka();
         spawnOneKostka();
       }
@@ -8552,8 +8570,58 @@
         const extraLift = drawSkinnedSnake(snake, skin, accOn);
         // svatozář a rohy jsou nad hlavou – jméno o kousek výš
         drawPlayerNameAboveHead(head, extraLift);
+        drawEatEffects();
         if (zombieMode) drawZombieHud();
         if (showsSnakeLength()) drawSnakeLengthHud();
+      }
+
+      // Efekt při snězení kostky: kostka se rozprskne na částečky ve své barvě a vyskočí „+body“.
+      function burstKostka(k, points) {
+        const now = performance.now();
+        const cx = k.x * CELL + CELL / 2;
+        const cy = k.y * CELL + CELL / 2;
+        const color = k.taco ? '#ffb703' : `hsl(${k.hue}, 85%, 60%)`;
+        for (let i = 0; i < 16; i++) {
+          const a = (Math.PI * 2 * i) / 16 + Math.random() * 0.4;
+          const sp = 70 + Math.random() * 110;
+          eatParticles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t0: now, life: 450 + Math.random() * 250, size: 3.5 + Math.random() * 3.5, color });
+        }
+        if (points > 0) eatPopups.push({ x: cx, y: cy - 6, t0: now, text: `+${points}`, color });
+        if (eatParticles.length > 200) eatParticles.splice(0, eatParticles.length - 200);
+      }
+      function drawEatEffects() {
+        if (!eatParticles.length && !eatPopups.length) return;
+        const now = performance.now();
+        eatParticles = eatParticles.filter((p) => now - p.t0 < p.life);
+        eatPopups = eatPopups.filter((p) => now - p.t0 < 800);
+        ctx.save();
+        for (const p of eatParticles) {
+          const t = (now - p.t0) / 1000;
+          const k = 1 - (now - p.t0) / p.life;
+          ctx.globalAlpha = Math.max(0, k);
+          ctx.fillStyle = p.color;
+          const x = p.x + p.vx * t;
+          const y = p.y + p.vy * t + 120 * t * t;
+          ctx.fillRect(x - p.size / 2, y - p.size / 2, p.size, p.size);
+        }
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 18px "JetBrains Mono", monospace';
+        for (const p of eatPopups) {
+          const k = (now - p.t0) / 800;
+          ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+          const y = p.y - 34 * (1 - (1 - k) * (1 - k));
+          const scale = k < 0.15 ? 0.6 + (k / 0.15) * 0.6 : 1.2 - Math.min(0.2, (k - 0.15));
+          ctx.save();
+          ctx.translate(p.x, y);
+          ctx.scale(scale, scale);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+          ctx.strokeText(p.text, 0, 0);
+          ctx.fillStyle = '#fff';
+          ctx.fillText(p.text, 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
       }
 
       // Nakreslí hada s jeho barvou (skinem) a doplňky – pro jednoho hráče i pro hru více hráčů.
@@ -8944,6 +9012,7 @@
         if (eatenIndex !== -1) {
           // Had vždy naroste jen o 1, bonus z taca a hada jde jen do skóre a diamantů.
           const [eaten] = kostky.splice(eatenIndex, 1);
+          const scoreBefore = gameScore;
           const skinScore = SKIN_SCORE_PER_KOSTKA[equippedSkin] || 1;
           if ((MIKULAS_SKINS.includes(equippedSkin) && skinAvailable(equippedSkin))
             || (equippedSkin === 'vanocni' && isChristmasBonus())) {
@@ -8959,6 +9028,7 @@
             score += skinScore;
             addGameScore(skinScore);
           }
+          burstKostka(eaten, gameScore - scoreBefore);
           updateScoreDisplay();
           playChramst();
           spawnOneKostka();
@@ -9107,6 +9177,108 @@
         } catch {}
       }
       document.getElementById('recordShareBtn').addEventListener('click', shareRecord);
+
+      // ---------- Živé hlavní menu: malí hadi v pozadí sbírají kostky ----------
+      (() => {
+        const cv = document.getElementById('menuBg');
+        const overlay = document.getElementById('modeSelectOverlay');
+        if (!cv || !overlay) return;
+        const g = cv.getContext('2d');
+        const C = 22; // velikost políčka
+        const COLORS = [[0, 217, 255], [255, 68, 68], [255, 215, 0], [255, 105, 180], [0, 255, 136], [180, 100, 255]];
+        let cols = 0, rows = 0, snakes = [], cubes = [], raf = 0, last = 0, acc = 0;
+        const rnd = (n) => Math.floor(Math.random() * n);
+        function spawnCube() {
+          cubes.push({ x: rnd(cols), y: rnd(rows), hue: rnd(360) });
+        }
+        function setup() {
+          const r = overlay.getBoundingClientRect();
+          const z = parseFloat(document.body.style.zoom) || 1;
+          const w = Math.max(1, r.width / z), h = Math.max(1, r.height / z);
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          cv.width = Math.round(w * dpr);
+          cv.height = Math.round(h * dpr);
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cols = Math.max(8, Math.floor(w / C));
+          rows = Math.max(6, Math.floor(h / C));
+          snakes = COLORS.slice(0, 5).map((col, i) => {
+            const x = rnd(cols), y = rnd(rows);
+            const dir = [[1, 0], [0, 1], [-1, 0], [0, -1]][i % 4];
+            return { col, dir, body: Array.from({ length: 5 }, (_, k) => ({ x: x - dir[0] * k, y: y - dir[1] * k })) };
+          });
+          cubes = [];
+          for (let i = 0; i < 9; i++) spawnCube();
+        }
+        const wrap = (v, n) => ((v % n) + n) % n;
+        function step() {
+          for (const sn of snakes) {
+            const head = sn.body[0];
+            // jede za nejbližší kostkou (občas zahne náhodně, ať to vypadá živě)
+            let best = null, bd = Infinity;
+            for (const c of cubes) {
+              const d = Math.abs(c.x - head.x) + Math.abs(c.y - head.y);
+              if (d < bd) { bd = d; best = c; }
+            }
+            const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => dx !== -sn.dir[0] || dy !== -sn.dir[1]);
+            let dir = sn.dir;
+            if (best && Math.random() > 0.15) {
+              const wantX = Math.sign(best.x - head.x), wantY = Math.sign(best.y - head.y);
+              const good = opts.filter(([dx, dy]) => (dx && dx === wantX) || (dy && dy === wantY));
+              if (good.length) dir = good[rnd(good.length)];
+            } else if (Math.random() < 0.3) {
+              dir = opts[rnd(opts.length)];
+            }
+            sn.dir = dir;
+            const nh = { x: wrap(head.x + dir[0], cols), y: wrap(head.y + dir[1], rows) };
+            sn.body.unshift(nh);
+            const ci = cubes.findIndex((c) => c.x === nh.x && c.y === nh.y);
+            if (ci !== -1) {
+              cubes.splice(ci, 1);
+              spawnCube();
+              if (sn.body.length > 14) sn.body.length = 6; // ať nejsou moc dlouzí
+            } else {
+              sn.body.pop();
+            }
+          }
+        }
+        function draw() {
+          g.clearRect(0, 0, cv.width, cv.height);
+          for (const c of cubes) {
+            g.fillStyle = `hsl(${c.hue}, 85%, 55%)`;
+            g.fillRect(c.x * C + 3, c.y * C + 3, C - 6, C - 6);
+          }
+          for (const sn of snakes) {
+            sn.body.forEach((p, i) => {
+              const t = i / Math.max(sn.body.length - 1, 1);
+              const [r, gg, b] = sn.col;
+              g.fillStyle = `rgba(${r}, ${gg}, ${b}, ${1 - t * 0.6})`;
+              g.fillRect(p.x * C + 1, p.y * C + 1, C - 2, C - 2);
+            });
+            const h = sn.body[0];
+            g.fillStyle = '#0a0a12';
+            g.beginPath();
+            g.arc(h.x * C + C / 2, h.y * C + C / 2, 3.5, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+        function frame(now) {
+          if (!overlay.classList.contains('visible')) { raf = 0; return; }
+          acc += Math.min(200, now - (last || now));
+          last = now;
+          while (acc >= 160) { step(); acc -= 160; }
+          draw();
+          raf = requestAnimationFrame(frame);
+        }
+        function start() {
+          if (raf || !overlay.classList.contains('visible')) return;
+          if (!cols) setup();
+          last = 0;
+          raf = requestAnimationFrame(frame);
+        }
+        new MutationObserver(start).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+        window.addEventListener('resize', () => { cols = 0; if (overlay.classList.contains('visible')) setup(); });
+        start();
+      })();
 
       function gameOver() {
         tutorialOnLeaveGame();
