@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.93">
+  <meta name="snake-version" content="1.99.94">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -9372,7 +9372,6 @@
       }
       // Sdílení: mobil – sdílení s obrázkem, počítač – zkopíruje text a stáhne obrázek.
       async function shareAchievement({ msg, text, image }) {
-        dailyEvent('share');
         const url = 'https://snake-adamini.pages.dev/';
         const nav = topWin.navigator;
         try {
@@ -9435,7 +9434,6 @@
         { id: 'koupit', cat: 'jine', lvl: 0, icon: '🛒', text: 'Kup si něco v obchodě', goal: 1, dia: 15, ev: 'buy' },
         { id: 'nasadit', cat: 'jine', lvl: 0, icon: '👕', text: 'Nasaď si doplněk nebo hada', goal: 1, dia: 10, ev: 'equip' },
         { id: 'kolo', cat: 'jine', lvl: 0, icon: '🎡', text: 'Zatoč si kolem štěstí', goal: 1, dia: 15, ev: 'spin' },
-        { id: 'sdilet', cat: 'jine', lvl: 0, icon: '📤', text: 'Sdílej rekord, odznak nebo doplněk', goal: 1, dia: 20, ev: 'share' },
       ];
       const DAILY_BY_ID = Object.fromEntries(DAILY_TASKS.map((t) => [t.id, t]));
       // den začíná v 5:00 (stejně jako adventní kalendář)
@@ -9476,6 +9474,11 @@
         const today = dailyDayKey();
         if (!d || d.day !== today) {
           d = { day: today, tasks: pickDailyTasks(today, id), prog: {}, done: [], bonus: false, streak: d?.streak || 0, lastFull: d?.lastFull || null };
+          dailyStoreWrite(id, d);
+        } else if (d.tasks.some((tid) => !DAILY_BY_ID[tid])) {
+          // úkol, který už ve hře není (třeba sdílení) – dnes se vyberou úkoly znovu, splněné zůstanou
+          const tasks = pickDailyTasks(today, id);
+          d = { ...d, tasks, done: d.done.filter((tid) => tasks.includes(tid)) };
           dailyStoreWrite(id, d);
         }
         return d;
