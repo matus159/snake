@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.90">
+  <meta name="snake-version" content="1.99.91">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -1424,6 +1424,11 @@
       font-size: 0.72rem;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .acc-own-btn.acc-share {
+      background: linear-gradient(90deg, #ff9f1c, #ff4d6d);
+      color: #fff;
     }
 
     .acc-own-btn.acc-up {
@@ -9147,7 +9152,7 @@
         return makeShareImage({ title: '🏆 Nový rekord!', big: String(points), sub: 'bodů' });
       }
       // Obrázek ke sdílení (rekord, nový odznak): nadpis, velký text uprostřed a popisek pod ním.
-      function makeShareImage({ title, big, sub, bigFont = 'bold 260px monospace', bigY = 590 }) {
+      function makeShareImage({ title, big, sub, bigFont = 'bold 260px monospace', bigY = 590, footer = 'Překonáš mě?' }) {
         const c = document.createElement('canvas');
         c.width = 1080;
         c.height = 1080;
@@ -9196,7 +9201,7 @@
         g.fillText(playerName || '', 540, 890);
         g.fillStyle = '#9aa0b4';
         g.font = '40px monospace';
-        g.fillText('Překonáš mě? snake-adamini.pages.dev', 540, 990);
+        g.fillText(`${footer} snake-adamini.pages.dev`, 540, 990);
         return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
       }
 
@@ -11342,6 +11347,7 @@
         renderAccShop();
         updatePlayerNameDisplay();
         showShopMessage(`Koupeno: ${a.icon} ${a.name}! Nasazeno – v Šatně ho můžeš sundat.`);
+        showAccShare(a);
       }
 
       // Nahoře v záložce: co máš nasazené (klepnutím měníš) a celkový bonus
@@ -11367,6 +11373,7 @@
               <div class="acc-own-btns">
                 <button type="button" class="acc-own-btn" data-act="${on ? 'off' : 'on'}" data-slot="${sl.id}" data-acc="${a.id}">${on ? 'Sundat' : 'Nasadit'}</button>
                 ${cost === null ? '<span class="acc-own-max">✔ MAX</span>' : `<button type="button" class="acc-own-btn acc-up" data-act="up" data-acc="${a.id}">⬆️ ${'⭐'.repeat(lvl + 1)} za ${cost} 💎</button>`}
+                ${ACC_SHARE_RARITIES.includes(a.rarity) ? `<button type="button" class="acc-own-btn acc-share" data-act="share" data-acc="${a.id}">📤 Sdílet</button>` : ''}
               </div>
             </div>`;
           });
@@ -11381,6 +11388,11 @@
         if (!btn) return;
         const { act, slot, acc } = btn.dataset;
         if (!accOwned.includes(acc)) return;
+        if (act === 'share') {
+          // sdílet hned (na mobilu je potřeba, aby sdílení začalo přímo po klepnutí)
+          shareAcc(ACC_BY_ID[acc], { set textContent(v) { if (v) showShopMessage(v); } });
+          return;
+        }
         if (act === 'up') {
           const cost = accUpgradeCost(acc);
           if (cost === null) return;
@@ -12059,31 +12071,67 @@
       }
 
       // Nový odznak (nebo nová úroveň odznaku) jako rekord: okénko s tlačítkem Sdílet.
-      function showBadgeShare(b) {
-        if (!b) return;
+      // Okénko se Sdílet (nový odznak, mýtický/legendární doplněk): text, popisek tlačítka a co se sdílí.
+      let popShare = null;
+      function showSharePop(text, btnText, share) {
         const pop = document.getElementById('badgeSharePop');
-        document.getElementById('badgeShareText').textContent = `🏅 Nový odznak: ${b.icon} ${b.name}${b.medal ? ` ${b.medal}` : ''}`;
+        document.getElementById('badgeShareText').textContent = text;
+        document.getElementById('badgeShareBtn').textContent = btnText;
         document.getElementById('badgeShareMsg').textContent = '';
+        popShare = share;
         pop.hidden = false;
         clearTimeout(badgeShareTimer);
         badgeShareTimer = setTimeout(() => { pop.hidden = true; }, 15000);
       }
-      document.getElementById('badgeShareBtn').addEventListener('click', () => {
-        const b = lastBadge;
-        if (!b) return;
-        clearTimeout(badgeShareTimer);
-        badgeShareTimer = setTimeout(() => { document.getElementById('badgeSharePop').hidden = true; }, 15000);
-        shareAchievement({
-          msg: document.getElementById('badgeShareMsg'),
+      const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      function shareBadge(b, msg) {
+        return shareAchievement({
+          msg,
           text: `🏅 Mám nový odznak v Hadovi: ${b.icon} ${b.name}${b.medal ? ` ${b.medal}` : ''}! Zvládneš to taky?`,
           image: () => makeShareImage({
             title: '🏅 Nový odznak!',
             big: b.icon,
-            bigFont: '200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif',
+            bigFont: `200px ${EMOJI_FONT}`,
             bigY: 545,
             sub: `${b.name}${b.medal ? ` ${b.medal}` : ''}`,
+            footer: 'Zvládneš to taky?',
           }),
         });
+      }
+      function showBadgeShare(b) {
+        if (!b) return;
+        showSharePop(`🏅 Nový odznak: ${b.icon} ${b.name}${b.medal ? ` ${b.medal}` : ''}`, '📤 Sdílet odznak', (msg) => shareBadge(b, msg));
+      }
+      // Jen mýtické a legendární doplňky se dají sdílet.
+      const ACC_SHARE_RARITIES = ['mytiske', 'legendarni'];
+      function accShareTitle(a) {
+        return a.rarity === 'mytiske' ? '✨ Mýtický doplněk!' : '🌟 Legendární doplněk!';
+      }
+      function shareAcc(a, msg) {
+        const kind = a.rarity === 'mytiske' ? 'mýtický' : 'legendární';
+        return shareAchievement({
+          msg,
+          text: `${a.rarity === 'mytiske' ? '✨' : '🌟'} Mám ${kind} doplněk v Hadovi: ${a.icon} ${a.name}! Máš ho taky?`,
+          image: () => makeShareImage({
+            title: accShareTitle(a),
+            big: a.icon,
+            bigFont: `200px ${EMOJI_FONT}`,
+            bigY: 545,
+            sub: a.name,
+            footer: 'Máš ho taky?',
+          }),
+        });
+      }
+      function showAccShare(a) {
+        if (!a || !ACC_SHARE_RARITIES.includes(a.rarity)) return;
+        const kind = a.rarity === 'mytiske' ? '✨ Nový mýtický doplněk' : '🌟 Nový legendární doplněk';
+        showSharePop(`${kind}: ${a.icon} ${a.name}`, '📤 Sdílet doplněk', (msg) => shareAcc(a, msg));
+      }
+      document.getElementById('badgeShareBtn').addEventListener('click', () => {
+        if (!popShare) return;
+        clearTimeout(badgeShareTimer);
+        badgeShareTimer = setTimeout(() => { document.getElementById('badgeSharePop').hidden = true; }, 15000);
+        popShare(document.getElementById('badgeShareMsg'));
       });
       document.getElementById('badgeShareClose').addEventListener('click', () => {
         clearTimeout(badgeShareTimer);
