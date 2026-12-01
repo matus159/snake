@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.85">
+  <meta name="snake-version" content="1.99.86">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -4935,6 +4935,18 @@
     }
     .shop-tab:active { translate: 0 2px; }
     .mode-card:active { translate: 0 3px; }
+
+    /* letící diamanty */
+    .fly-gem {
+      position: fixed;
+      z-index: 9999;
+      font-size: 20px;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(0, 217, 255, 0.9));
+    }
+    #diamanty { display: inline-block; }
+    .gem-bump { animation: gemBump 0.35s ease-out; }
+    @keyframes gemBump { 40% { transform: scale(1.25); color: #7ff7ff; } }
 </style>
 </head>
 <body>
@@ -6890,6 +6902,7 @@
 
       function refreshCurrencyUI() {
         diamantyEl.textContent = diamanty;
+        flyDiamondsIfGained();
         saveProgress();
         updateShopCurrencyDisplay();
         if (isOwner()) syncOwnerInputs();
@@ -6902,9 +6915,64 @@
           score = score % 5;
         }
         diamantyEl.textContent = diamanty;
+        flyDiamondsIfGained();
         saveProgress();
         updateShopCurrencyDisplay();
         if (isOwner()) syncOwnerInputs();
+      }
+
+      // Animované diamanty: když přibydou, malé 💎 odletí do počítadla dole (ve hře z hlavy hada,
+      // jinak ze středu obrazovky) a počítadlo poskočí.
+      let shownDiamanty = null;
+      let shownDiamantyPlayer = null;
+      function flyDiamondsIfGained() {
+        const prev = shownDiamanty;
+        const samePlayer = shownDiamantyPlayer === playerName;
+        shownDiamanty = diamanty;
+        shownDiamantyPlayer = playerName;
+        // první zobrazení, přepnutí hráče nebo načtení ze serveru se neanimuje
+        if (prev === null || !samePlayer || diamanty <= prev || diamanty - prev > 5000) return;
+        flyDiamonds(diamanty - prev);
+      }
+      function flyDiamonds(gained) {
+        const target = diamantyEl.getBoundingClientRect();
+        if (!target.width) return;
+        const z = parseFloat(document.body.style.zoom) || 1;
+        let from;
+        if (running && snake && snake[0]) {
+          const r = canvas.getBoundingClientRect();
+          from = {
+            x: r.left + ((snake[0].x + 0.5) * CELL * r.width) / GAME_W,
+            y: r.top + ((snake[0].y + 0.5) * CELL * r.height) / GAME_H,
+          };
+        } else {
+          from = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        }
+        const to = { x: target.left + target.width / 2, y: target.top + target.height / 2 };
+        const count = Math.min(8, Math.max(1, Math.ceil(gained / 10)));
+        for (let k = 0; k < count; k++) {
+          const gem = document.createElement('span');
+          gem.className = 'fly-gem';
+          gem.textContent = '💎';
+          gem.style.left = `${from.x / z}px`;
+          gem.style.top = `${from.y / z}px`;
+          document.body.append(gem);
+          const spreadX = (Math.random() - 0.5) * 70;
+          const spreadY = -20 - Math.random() * 40;
+          const anim = gem.animate([
+            { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 0 },
+            { transform: `translate(calc(-50% + ${spreadX / z}px), calc(-50% + ${spreadY / z}px)) scale(1.2)`, opacity: 1, offset: 0.25 },
+            { transform: `translate(calc(-50% + ${(to.x - from.x) / z}px), calc(-50% + ${(to.y - from.y) / z}px)) scale(0.7)`, opacity: 1 },
+          ], { duration: 750 + k * 60, delay: k * 70, easing: 'cubic-bezier(.5, 0, .7, 1)', fill: 'both' });
+          anim.onfinish = () => {
+            gem.remove();
+            if (k === 0) {
+              diamantyEl.classList.remove('gem-bump');
+              void diamantyEl.offsetWidth;
+              diamantyEl.classList.add('gem-bump');
+            }
+          };
+        }
       }
 
       // Zlatý odznak OWNER vedle jména adamini (všude, kde se jméno ukazuje).
