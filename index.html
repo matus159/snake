@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.94">
+  <meta name="snake-version" content="1.99.95">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5048,7 +5048,7 @@
       text-align: center;
     }
     .daily-box h2 { margin: 0; color: #ffd700; text-shadow: 0 0 14px rgba(255, 215, 0, 0.6); }
-    .daily-sub { margin: 0.3rem 0 0.1rem; color: #9aa0b4 !important; font-size: 0.85rem; }
+    .daily-sub { margin: 0.3rem 0 0.8rem; color: #9aa0b4 !important; font-size: 0.85rem; }
     .daily-streak { margin: 0 0 0.8rem; color: #ff9f1c !important; font-weight: 900; font-size: 0.9rem; }
     .daily-task {
       display: flex;
@@ -5232,7 +5232,6 @@
         <div class="daily-box">
           <h2>✅ Denní úkoly</h2>
           <p class="daily-sub" id="dailyTimer"></p>
-          <p class="daily-streak" id="dailyStreak"></p>
           <div id="dailyList"></div>
         </div>
         <button type="button" class="btn leaderboard-back" id="dailyBackBtn">Zpět</button>
@@ -9409,8 +9408,6 @@
       // ---------- Denní úkoly: každý den v 5:00 tři nové (lehký, střední, těžší) ----------
       // Postup se ukládá na tomhle zařízení (pro každého hráče zvlášť), odměny jsou diamanty.
       const DAILY_ALL_BONUS = 50;
-      const DAILY_STREAK_DAYS = 7;
-      const DAILY_STREAK_BONUS = 60;
       // ev = co se počítá; max = nejvyšší hodnota (ne součet)
       const DAILY_TASKS = [
         { id: 'hry3', cat: 'hry', lvl: 0, icon: '🎮', text: 'Odehraj 3 hry', goal: 3, dia: 15, ev: 'game' },
@@ -9489,11 +9486,6 @@
         dailyStoreWrite(id, d);
         scheduleProgressUpload(); // ať to mají i ostatní zařízení
       }
-      // série: platí, jen když byly všechny úkoly splněné včera (nebo dnes)
-      function dailyStreakNow(d) {
-        if (!d || !d.lastFull) return 0;
-        return d.lastFull === dailyDayKey() || d.lastFull === dailyDayKey(-1) ? d.streak : 0;
-      }
       // Událost ze hry: ev = druh, value = kolik (u „max“ úkolů nejvyšší hodnota)
       function dailyEvent(ev, value = 1) {
         const d = getDaily();
@@ -9524,12 +9516,6 @@
           d.bonus = true;
           gained += DAILY_ALL_BONUS;
           msgs.push(`🎁 Všechny úkoly splněné! +${DAILY_ALL_BONUS} 💎`);
-          d.streak = d.lastFull === dailyDayKey(-1) ? (d.streak || 0) + 1 : 1;
-          d.lastFull = dailyDayKey();
-          if (d.streak % DAILY_STREAK_DAYS === 0) {
-            gained += DAILY_STREAK_BONUS;
-            msgs.push(`🔥 ${d.streak} dní v řadě! +${DAILY_STREAK_BONUS} 💎`);
-          }
         }
         saveDaily(d);
         if (gained) {
@@ -9559,9 +9545,6 @@
         const d = getDaily();
         if (!d) return;
         document.getElementById('dailyTimer').textContent = `⏳ Nové úkoly za ${dailyTimeLeft()}`;
-        const streak = dailyStreakNow(d);
-        const toNext = DAILY_STREAK_DAYS - (streak % DAILY_STREAK_DAYS);
-        document.getElementById('dailyStreak').textContent = `🔥 Série: ${streak} ${streak === 1 ? 'den' : streak >= 2 && streak <= 4 ? 'dny' : 'dní'} v řadě · za ${DAILY_STREAK_DAYS} dní v řadě +${DAILY_STREAK_BONUS} 💎 (zbývá ${toNext})`;
         const doneCount = d.tasks.filter((tid) => d.done.includes(tid)).length;
         const rows = d.tasks.map((tid, k) => {
           const t = DAILY_BY_ID[tid];
