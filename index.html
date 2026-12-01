@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.80">
+  <meta name="snake-version" content="1.99.81">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5448,6 +5448,26 @@
       let restoredExact = false;
       let restoredWardrobe = null;
 
+      // Jednorázově smazat otevřená okénka adventního kalendáře (úprava od majitele hry).
+      const ADVENT_RESETS = {
+        adamini: { key: 'snake-adamini-advent2-reset', remove: [2] },
+      };
+      let adventRemove = null;
+      function resetAdventDays() {
+        const reset = ADVENT_RESETS[getProfileId(playerName)];
+        if (!reset) return;
+        try {
+          if (localStorage.getItem(reset.key)) return;
+          localStorage.setItem(reset.key, '1');
+        } catch {
+          return;
+        }
+        adventOpened = adventOpened.filter((d) => !reset.remove.includes(d));
+        // aby to nevrátil stav ze serveru (přenosový kód)
+        adventRemove = [...reset.remove];
+        saveProgress();
+      }
+
       function isTacosEventActive(now = new Date()) {
         if (!TACOS_EVENT) return false;
         if (extraTacosWindow(now)) return true;
@@ -6425,6 +6445,14 @@
         } else if (restoredDiamanty !== null) {
           // server už obnovené diamanty má
           restoredDiamanty = null;
+        }
+        if (adventRemove !== null) {
+          if ((progress.advent || []).some((d) => adventRemove.includes(d))) {
+            progress = { ...progress, advent: progress.advent.filter((d) => !adventRemove.includes(d)) };
+            keepRestored = true;
+          } else {
+            adventRemove = null;
+          }
         }
         if (restoredWardrobe !== null) {
           const extra = progress.wardrobe.filter((w) => !restoredWardrobe.includes(w));
@@ -7681,6 +7709,7 @@
         bestGameScore = 0;
         loadPlayerProfile();
         restoreDiamanty();
+        resetAdventDays();
         lastUploadedProgress = '';
         syncProgressFromServer();
         seedRecordFromServer();
@@ -12418,6 +12447,7 @@
 
       loadPlayerProfile();
       restoreDiamanty();
+      resetAdventDays();
       syncProgressFromServer();
       seedRecordFromServer();
       updateOwnerPanel();

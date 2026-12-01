@@ -118,6 +118,16 @@ export class GameServer implements DurableObject {
         }
         await this.state.storage.put('fix:majda500c', true);
       }
+      // Hráč adamini: smazat otevřené okénko 2. prosince v adventním kalendáři (jednou).
+      if (!(await this.state.storage.get('fix:adamini-advent2'))) {
+        const codes = await this.state.storage.list<{ name: string; progress: { advent?: number[] } }>({ prefix: 'pcode:' });
+        for (const [key, stored] of codes) {
+          if (stored.name.trim().toLowerCase() !== 'adamini' || !Array.isArray(stored.progress.advent)) continue;
+          stored.progress.advent = stored.progress.advent.filter((d) => d !== 2);
+          await this.state.storage.put(key, stored);
+        }
+        await this.state.storage.put('fix:adamini-advent2', true);
+      }
     });
   }
 
