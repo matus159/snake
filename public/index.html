@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.88">
+  <meta name="snake-version" content="1.99.89">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -4881,12 +4881,18 @@
     @keyframes shopWiggle { to { transform: translateY(-4px); } }
     @keyframes shopBob { to { transform: scale(1.18) translateY(-3px); } }
     /* poletující třpytky v pozadí obchodu */
+    .shop-body,
+    .shop-view,
+    #shopOverlay {
+      overflow-x: hidden;
+    }
     .shop-body::before,
     .shop-body::after {
       content: '✦      ✧          ✦     ✧        ✦';
       position: absolute;
       left: 0;
       right: 0;
+      overflow: hidden;
       pointer-events: none;
       white-space: pre;
       text-align: center;
@@ -4908,8 +4914,14 @@
       .shop-skin-name { order: -2; min-width: 4.5em; text-align: left; }
       .shop-skin-label { order: 0; }
       .shop-skin-box:has(.shop-badge) { padding-right: 38px; }
-      .shop-content { padding-left: 92px; padding-right: 92px; }
-      .shop-skin-name { min-width: 5.2em; }
+      .shop-content { padding-left: 92px; padding-right: 92px; box-sizing: border-box; width: 100%; }
+      .shop-skin-name { min-width: 0; }
+      /* ať se do karty vejde celá cena: místo „diamanty“ jen 💎, karty se zúží podle obrazovky */
+      .shop-skins-row { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .shop-skin-box { min-width: 0; justify-content: space-between; }
+      .shop-skin-label .diamanty-word { display: none; }
+      .shop-skin-label { flex: none; }
+      .shop-skin-preview, .shop-skin-img { flex: none; }
       .shop-wardrobe-box { width: 62px; height: 62px; font-size: 0.6rem; border-radius: 13px; }
       .shop-top-bar h2 { font-size: 1.2rem; }
       .shop-stat-diamond { padding: 3px 10px; }
