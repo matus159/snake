@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.89">
+  <meta name="snake-version" content="1.99.90">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -4971,6 +4971,40 @@
     #diamanty { display: inline-block; }
     .gem-bump { animation: gemBump 0.35s ease-out; }
     @keyframes gemBump { 40% { transform: scale(1.25); color: #7ff7ff; } }
+
+    /* okénko „Nový odznak“ s tlačítkem Sdílet */
+    .badge-share-pop {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      z-index: 60;
+      transform: translateX(-50%);
+      width: min(360px, 90%);
+      padding: 12px 16px 10px;
+      border-radius: 16px;
+      text-align: center;
+      background: linear-gradient(160deg, #2a2108, #14121e);
+      border: 2px solid #ffd700;
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.4), 0 10px 24px rgba(0, 0, 0, 0.6);
+      animation: recordPop 0.5s cubic-bezier(.2, 1.4, .5, 1) both;
+    }
+    .badge-share-pop[hidden] { display: none; }
+    .badge-share-text { margin: 0 18px 8px; font-weight: 900; color: #ffd700 !important; font-size: 1rem; }
+    .badge-share-msg { margin: 6px 0 0; min-height: 1em; font-size: 0.8rem; color: #00ff88 !important; }
+    .badge-share-pop .record-share-btn {
+      background: linear-gradient(90deg, #ff9f1c, #ff4d6d) !important;
+      color: #fff !important;
+    }
+    .badge-share-close {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: none;
+      border: none;
+      color: #c9cde0;
+      font-size: 16px;
+      cursor: pointer;
+    }
 </style>
 </head>
 <body>
@@ -5216,6 +5250,12 @@
           <button class="btn" id="startBtn">Začít hru</button>
           <button class="btn btn-small" id="changeNameStartBtn">Změnit jméno</button>
         </div>
+      </div>
+      <div class="badge-share-pop" id="badgeSharePop" hidden>
+        <button type="button" class="badge-share-close" id="badgeShareClose" aria-label="Zavřít">✕</button>
+        <p class="badge-share-text" id="badgeShareText"></p>
+        <button type="button" class="btn record-share-btn" id="badgeShareBtn">📤 Sdílet odznak</button>
+        <p class="badge-share-msg" id="badgeShareMsg"></p>
       </div>
       <div id="gameOverOverlay" class="overlay">
         <h2>Konec hry</h2>
@@ -5610,6 +5650,9 @@
       let direction = { x: 1, y: 0 };
       let nextDirection = { x: 1, y: 0 };
       let kostky = [];
+      // poslední nový odznak (pro tlačítko Sdílet odznak)
+      let lastBadge = null;
+      let badgeShareTimer = null;
       // částečky a „+body“ při snězení kostky (drawEatEffects)
       let eatParticles = [];
       let eatPopups = [];
@@ -9101,6 +9144,10 @@
 
       // Obrázek s rekordem ke sdílení (čtverec 1080×1080).
       function makeRecordImage(points) {
+        return makeShareImage({ title: '🏆 Nový rekord!', big: String(points), sub: 'bodů' });
+      }
+      // Obrázek ke sdílení (rekord, nový odznak): nadpis, velký text uprostřed a popisek pod ním.
+      function makeShareImage({ title, big, sub, bigFont = 'bold 260px monospace', bigY = 590 }) {
         const c = document.createElement('canvas');
         c.width = 1080;
         c.height = 1080;
@@ -9121,17 +9168,17 @@
         g.fillText('Had – sbírej kostky', 540, 150);
         g.fillStyle = '#ffd700';
         g.font = 'bold 84px sans-serif';
-        g.fillText('🏆 Nový rekord!', 540, 300);
+        g.fillText(title, 540, 300);
         g.save();
         g.shadowColor = 'rgba(255, 215, 0, 0.8)';
         g.shadowBlur = 40;
         g.fillStyle = '#ffffff';
-        g.font = 'bold 260px monospace';
-        g.fillText(String(points), 540, 590);
+        g.font = bigFont;
+        g.fillText(big, 540, bigY);
         g.restore();
         g.fillStyle = '#c9cde0';
         g.font = 'bold 56px monospace';
-        g.fillText('bodů', 540, 670);
+        g.fillText(sub, 540, 670);
         // had
         const cell = 54;
         const startX = 540 - cell * 4;
@@ -9153,13 +9200,19 @@
         return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
       }
 
-      async function shareRecord() {
-        const msg = document.getElementById('recordMsg');
+      function shareRecord() {
+        return shareAchievement({
+          msg: document.getElementById('recordMsg'),
+          text: `🏆 Můj nový rekord v Hadovi: ${lastRecord} bodů! Překonáš mě?`,
+          image: () => makeRecordImage(lastRecord),
+        });
+      }
+      // Sdílení: mobil – sdílení s obrázkem, počítač – zkopíruje text a stáhne obrázek.
+      async function shareAchievement({ msg, text, image }) {
         const url = 'https://snake-adamini.pages.dev/';
-        const text = `🏆 Můj nový rekord v Hadovi: ${lastRecord} bodů! Překonáš mě?`;
         const nav = topWin.navigator;
         try {
-          const blob = await makeRecordImage(lastRecord);
+          const blob = await image();
           const file = blob && new File([blob], 'had-rekord.png', { type: 'image/png' });
           if (file && nav.canShare && nav.canShare({ files: [file] })) {
             await nav.share({ files: [file], text: `${text} ${url}` });
@@ -9180,7 +9233,7 @@
           msg.textContent = `${text} ${url}`;
         }
         try {
-          const blob = await makeRecordImage(lastRecord);
+          const blob = await image();
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = 'had-rekord.png';
@@ -11996,12 +12049,46 @@
           diamanty += reward;
           given++;
           msgs.push(`🏅 ${b.icon} ${b.name}${b.once ? '' : ` ${TIER_MEDALS[next - 1]}`} +${reward} 💎`);
+          lastBadge = { icon: b.icon, name: b.name, medal: b.once ? '' : TIER_MEDALS[next - 1] };
         }
         if (!given) return;
         saveProgress();
         refreshCurrencyUI();
         showPlayerNotice(`Nový odznak! ${msgs.join(' · ')}`);
+        showBadgeShare(lastBadge);
       }
+
+      // Nový odznak (nebo nová úroveň odznaku) jako rekord: okénko s tlačítkem Sdílet.
+      function showBadgeShare(b) {
+        if (!b) return;
+        const pop = document.getElementById('badgeSharePop');
+        document.getElementById('badgeShareText').textContent = `🏅 Nový odznak: ${b.icon} ${b.name}${b.medal ? ` ${b.medal}` : ''}`;
+        document.getElementById('badgeShareMsg').textContent = '';
+        pop.hidden = false;
+        clearTimeout(badgeShareTimer);
+        badgeShareTimer = setTimeout(() => { pop.hidden = true; }, 15000);
+      }
+      document.getElementById('badgeShareBtn').addEventListener('click', () => {
+        const b = lastBadge;
+        if (!b) return;
+        clearTimeout(badgeShareTimer);
+        badgeShareTimer = setTimeout(() => { document.getElementById('badgeSharePop').hidden = true; }, 15000);
+        shareAchievement({
+          msg: document.getElementById('badgeShareMsg'),
+          text: `🏅 Mám nový odznak v Hadovi: ${b.icon} ${b.name}${b.medal ? ` ${b.medal}` : ''}! Zvládneš to taky?`,
+          image: () => makeShareImage({
+            title: '🏅 Nový odznak!',
+            big: b.icon,
+            bigFont: '200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif',
+            bigY: 545,
+            sub: `${b.name}${b.medal ? ` ${b.medal}` : ''}`,
+          }),
+        });
+      });
+      document.getElementById('badgeShareClose').addEventListener('click', () => {
+        clearTimeout(badgeShareTimer);
+        document.getElementById('badgeSharePop').hidden = true;
+      });
 
       // Všechny odznaky: získané barevně, nezískané šedě se zámkem a s tím, kolik chybí
       function openBadges() {
