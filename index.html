@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.91">
+  <meta name="snake-version" content="1.99.93">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5010,6 +5010,88 @@
       font-size: 16px;
       cursor: pointer;
     }
+
+    /* ---------- Denní úkoly ---------- */
+    .daily-btn {
+      position: absolute;
+      top: 92px;
+      right: 12px;
+      z-index: 1;
+      background: linear-gradient(135deg, #ffd23f, #ff9f1c) !important;
+      color: #1a1200 !important;
+      text-shadow: none !important;
+    }
+    .daily-alert {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 5px;
+      border-radius: 50%;
+      background: #ff3b3b;
+      color: #fff !important;
+      font-weight: 900;
+      font-size: 12px;
+      vertical-align: middle;
+      text-shadow: none !important;
+      box-shadow: 0 0 8px rgba(255, 59, 59, 0.8);
+      animation: dailyPulse 1.4s ease-in-out infinite;
+    }
+    .daily-alert[hidden] { display: none; }
+    @keyframes dailyPulse { 50% { transform: scale(1.18); } }
+    #dailyOverlay { z-index: 31; }
+    .daily-box {
+      width: min(620px, 92%);
+      max-height: calc(100% - 90px);
+      overflow-y: auto;
+      text-align: center;
+    }
+    .daily-box h2 { margin: 0; color: #ffd700; text-shadow: 0 0 14px rgba(255, 215, 0, 0.6); }
+    .daily-sub { margin: 0.3rem 0 0.1rem; color: #9aa0b4 !important; font-size: 0.85rem; }
+    .daily-streak { margin: 0 0 0.8rem; color: #ff9f1c !important; font-weight: 900; font-size: 0.9rem; }
+    .daily-task {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      text-align: left;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(10, 10, 18, 0.9) 60%);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      animation: lbRowIn 0.35s ease-out both;
+    }
+    .daily-task.done { border-color: #00ff88; box-shadow: 0 0 16px rgba(0, 255, 136, 0.3); }
+    .daily-task.bonus { background: linear-gradient(90deg, rgba(255, 159, 28, 0.25), rgba(255, 77, 109, 0.15)); border: 2px dashed #ff9f1c; }
+    .daily-task.bonus.done { border-style: solid; border-color: #00ff88; }
+    .daily-task.locked { opacity: 0.55; }
+    .daily-ico { font-size: 30px; flex: none; }
+    .daily-mid { flex: 1; min-width: 0; }
+    .daily-name { font-weight: 900; font-size: 1rem; }
+    .daily-task.bonus .daily-name { color: #ffd700 !important; }
+    .daily-bar { height: 9px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); margin-top: 7px; overflow: hidden; }
+    .daily-bar i { display: block; height: 100%; background: linear-gradient(90deg, #00d9ff, #00ff88); }
+    .daily-cnt { font-size: 0.75rem; color: #9aa0b4 !important; margin-top: 3px; }
+    .daily-rew {
+      flex: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(0, 217, 255, 0.14);
+      border: 1px solid rgba(0, 217, 255, 0.45);
+      color: #7fe9ff !important;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .daily-task.done .daily-rew { background: rgba(0, 255, 136, 0.15); border-color: #00ff88; color: #00ff88 !important; }
+    @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+      .daily-btn { top: 74px; right: 6px; }
+      .daily-box { max-height: calc(100% - 20px); font-size: 0.9rem; }
+      .daily-task { padding: 7px 12px; margin-bottom: 6px; }
+      .daily-ico { font-size: 22px; }
+      .daily-streak { margin-bottom: 0.4rem; }
+    }
 </style>
 </head>
 <body>
@@ -5098,6 +5180,7 @@
       <div id="modeSelectOverlay" class="overlay visible">
         <canvas class="menu-bg" id="menuBg" aria-hidden="true"></canvas>
         <button type="button" class="btn btn-small leaderboard-btn" id="leaderboardBtn">Žebříček</button>
+        <button type="button" class="btn btn-small daily-btn" id="dailyBtn">✅ Denní úkoly<span class="daily-alert" id="dailyAlert" hidden>!</span></button>
         <button type="button" class="btn btn-small friends-btn" id="friendsBtn">Kamarádi<span class="friends-badge" id="friendsBadge" hidden></span></button>
         <button type="button" class="btn btn-small transfer-btn" id="transferBtn">Přenos</button>
         <button type="button" class="btn btn-small menu-shop-btn" id="menuShopBtn">🛒 Obchod</button>
@@ -5144,6 +5227,15 @@
           <p class="transfer-msg" id="transferMsg"></p>
         </div>
         <button type="button" class="btn leaderboard-back" id="transferBackBtn">Zpět</button>
+      </div>
+      <div id="dailyOverlay" class="overlay">
+        <div class="daily-box">
+          <h2>✅ Denní úkoly</h2>
+          <p class="daily-sub" id="dailyTimer"></p>
+          <p class="daily-streak" id="dailyStreak"></p>
+          <div id="dailyList"></div>
+        </div>
+        <button type="button" class="btn leaderboard-back" id="dailyBackBtn">Zpět</button>
       </div>
       <div id="leaderboardOverlay" class="overlay">
         <div class="leaderboard-box">
@@ -6641,7 +6733,51 @@
       }
 
       function currentProgress() {
-        return { diamanty, wardrobe: [...wardrobe], equippedSkin, weekendWheelSpinDate, advent: [...adventOpened], freeEggs, freeSpins, acc: [...accOwned], accOn: { ...accOn }, accLvl: { ...accLvl }, cnt: { ...cnt }, badgeRew: { ...badgeRew } };
+        const p = { diamanty, wardrobe: [...wardrobe], equippedSkin, weekendWheelSpinDate, advent: [...adventOpened], freeEggs, freeSpins, acc: [...accOwned], accOn: { ...accOn }, accLvl: { ...accLvl }, cnt: { ...cnt }, badgeRew: { ...badgeRew } };
+        const daily = dailyStoreRead(getProfileId(playerName));
+        if (daily) p.daily = daily;
+        return p;
+      }
+
+      // Denní úkoly (postup) – uložené zvlášť v 'snake-daily', na server jdou s postupem.
+      function dailyStoreRead(id) {
+        if (!id) return null;
+        try { return (JSON.parse(localStorage.getItem('snake-daily') || '{}') || {})[id] || null; } catch { return null; }
+      }
+      function dailyStoreWrite(id, d) {
+        if (!id) return;
+        try {
+          const all = JSON.parse(localStorage.getItem('snake-daily') || '{}') || {};
+          all[id] = d;
+          localStorage.setItem('snake-daily', JSON.stringify(all));
+        } catch {}
+      }
+      // Spojit denní úkoly ze dvou zařízení: novější den vyhraje, stejný den = postup a splněné z obou.
+      function mergeDaily(a, b) {
+        if (!a) return b || null;
+        if (!b) return a;
+        const streak = Math.max(a.streak || 0, b.streak || 0);
+        const lastFull = [a.lastFull, b.lastFull].filter(Boolean).sort().pop() || null;
+        if (a.day !== b.day) {
+          const newer = a.day > b.day ? a : b;
+          return { ...newer, streak: newer.streak || 0, lastFull: newer.lastFull || null };
+        }
+        if ((a.tasks || []).join() !== (b.tasks || []).join()) {
+          // jiné úkoly (stará verze vybírala náhodně) – vyhraje ten s víc splněnými
+          const better = (b.done || []).length > (a.done || []).length ? b : a;
+          return { ...better, streak, lastFull };
+        }
+        const prog = { ...(a.prog || {}) };
+        Object.entries(b.prog || {}).forEach(([k, v]) => { prog[k] = Math.max(prog[k] || 0, v); });
+        return {
+          day: a.day,
+          tasks: [...a.tasks],
+          prog,
+          done: [...new Set([...(a.done || []), ...(b.done || [])])],
+          bonus: !!(a.bonus || b.bonus),
+          streak,
+          lastFull,
+        };
       }
 
       // Poslední stav, o kterém víme, že ho server má (uloží se až po úspěšném uložení na server).
@@ -6676,7 +6812,8 @@
           && JSON.stringify(sortedObj(a.accOn)) === JSON.stringify(sortedObj(b.accOn))
           && JSON.stringify(sortedObj(a.accLvl)) === JSON.stringify(sortedObj(b.accLvl))
           && JSON.stringify(sortedObj(a.cnt)) === JSON.stringify(sortedObj(b.cnt))
-          && JSON.stringify(sortedObj(a.badgeRew)) === JSON.stringify(sortedObj(b.badgeRew));
+          && JSON.stringify(sortedObj(a.badgeRew)) === JSON.stringify(sortedObj(b.badgeRew))
+          && JSON.stringify(a.daily || null) === JSON.stringify(b.daily || null);
       }
 
       // vylepšení doplňků z obou stran – vyšší hvězdy vyhrají
@@ -6737,6 +6874,7 @@
             accLvl: maxLevels(local.accLvl, server.accLvl),
             cnt: maxCnt(local.cnt, server.cnt),
             badgeRew: maxLevels(local.badgeRew, server.badgeRew),
+            daily: mergeDaily(local.daily, server.daily),
           },
           upload: true,
         };
@@ -6775,12 +6913,15 @@
           }
         }
         const profiles = readProfiles();
-        profiles[id] = { ...defaultProfile(), ...progress };
+        const { daily: serverDaily, ...progressNoDaily } = progress;
+        profiles[id] = { ...defaultProfile(), ...progressNoDaily };
         writeProfiles(profiles);
+        if (serverDaily) dailyStoreWrite(id, serverDaily);
         lastUploadedProgress = keepRestored ? '' : JSON.stringify(progress);
         loadPlayerProfile();
         refreshCurrencyUI();
         renderWardrobeSkins();
+        if (typeof updateDailyAlert === 'function') updateDailyAlert();
         if (keepRestored) uploadProgress();
       }
 
@@ -6951,6 +7092,9 @@
         const profiles = readProfiles();
         profiles[id] = { ...defaultProfile(), ...merged };
         writeProfiles(profiles);
+        // denní úkoly: stejný účet = spojit, jiný účet = jen jeho
+        const transferDaily = mergeDaily(sameAccount ? dailyStoreRead(id) : null, data.progress.daily || null);
+        if (transferDaily) dailyStoreWrite(id, transferDaily);
         loadPlayerProfile();
         refreshCurrencyUI();
         renderWardrobeSkins();
@@ -7143,6 +7287,7 @@
         document.getElementById('adventOverlay').classList.remove('visible');
         document.getElementById('profileOverlay').classList.remove('visible');
         document.getElementById('badgesOverlay').classList.remove('visible');
+        document.getElementById('dailyOverlay').classList.remove('visible');
       }
 
       function showModeSelect() {
@@ -7580,6 +7725,8 @@
             if (winner && winner.id === multiPlayerId) cnt.vyhry++;
             saveProgress();
             checkBadgeRewards();
+            dailyEvent('multiGame');
+            if (winner && winner.id === multiPlayerId) dailyEvent('multiWin');
           }
           if (winner && winner.id === multiPlayerId) {
             // 10 % zaokrouhleno nahoru a vždycky aspoň 1 bod – i krátké kolo s pár body má bonus.
@@ -7771,7 +7918,14 @@
       let robinePollTimer = null;
       let playerNoticeTimer = null;
 
+      let playerNoticeAt = 0;
       function showPlayerNotice(text) {
+        // víc oznámení naráz (třeba odznak a splněný úkol na konci hry) – ukázat všechna
+        const now = Date.now();
+        if (playerNotice.classList.contains('visible') && now - playerNoticeAt < 1500 && playerNotice.textContent) {
+          text = `${playerNotice.textContent} · ${text}`;
+        }
+        playerNoticeAt = now;
         playerNotice.textContent = text;
         playerNotice.classList.add('visible');
         clearTimeout(playerNoticeTimer);
@@ -8080,6 +8234,7 @@
         lastUploadedProgress = '';
         syncProgressFromServer();
         seedRecordFromServer();
+        updateDailyAlert();
         reportPlayerName(true);
         watchRobine();
         updateAppInstall();
@@ -8162,6 +8317,7 @@
       function killZombie(z) {
         zombies = zombies.filter((o) => o !== z);
         zombiesKilled++;
+        dailyEvent('zombie');
         cnt.zombie++;
         playSound('zombie');
         zombieTarget = 2;
@@ -9093,6 +9249,8 @@
           playChramst();
           spawnOneKostka();
           cnt.kostky++;
+          dailyEvent('kostka');
+          if (eaten.taco) dailyEvent('taco');
           tutorialOnEat();
         } else {
           snake.pop();
@@ -9214,6 +9372,7 @@
       }
       // Sdílení: mobil – sdílení s obrázkem, počítač – zkopíruje text a stáhne obrázek.
       async function shareAchievement({ msg, text, image }) {
+        dailyEvent('share');
         const url = 'https://snake-adamini.pages.dev/';
         const nav = topWin.navigator;
         try {
@@ -9247,6 +9406,199 @@
         } catch {}
       }
       document.getElementById('recordShareBtn').addEventListener('click', shareRecord);
+
+      // ---------- Denní úkoly: každý den v 5:00 tři nové (lehký, střední, těžší) ----------
+      // Postup se ukládá na tomhle zařízení (pro každého hráče zvlášť), odměny jsou diamanty.
+      const DAILY_ALL_BONUS = 50;
+      const DAILY_STREAK_DAYS = 7;
+      const DAILY_STREAK_BONUS = 60;
+      // ev = co se počítá; max = nejvyšší hodnota (ne součet)
+      const DAILY_TASKS = [
+        { id: 'hry3', cat: 'hry', lvl: 0, icon: '🎮', text: 'Odehraj 3 hry', goal: 3, dia: 15, ev: 'game' },
+        { id: 'hry5', cat: 'hry', lvl: 1, icon: '🎮', text: 'Odehraj 5 her', goal: 5, dia: 20, ev: 'game' },
+        { id: 'hry10', cat: 'hry', lvl: 2, icon: '🎮', text: 'Odehraj 10 her', goal: 10, dia: 35, ev: 'game' },
+        { id: 'kostky30', cat: 'kostky', lvl: 0, icon: '🍬', text: 'Sněz 30 kostek', goal: 30, dia: 15, ev: 'kostka' },
+        { id: 'kostky50', cat: 'kostky', lvl: 1, icon: '🍬', text: 'Sněz 50 kostek', goal: 50, dia: 20, ev: 'kostka' },
+        { id: 'kostky100', cat: 'kostky', lvl: 2, icon: '🍬', text: 'Sněz 100 kostek', goal: 100, dia: 35, ev: 'kostka' },
+        { id: 'tacos3', cat: 'tacos', lvl: 1, icon: '🌮', text: 'Sněz 3 tacos', goal: 3, dia: 25, ev: 'taco', tacos: true },
+        { id: 'delka15', cat: 'delka', lvl: 0, icon: '🐍', text: 'Měj hada dlouhého 15', goal: 15, dia: 20, ev: 'length', max: true },
+        { id: 'delka20', cat: 'delka', lvl: 1, icon: '🐍', text: 'Měj hada dlouhého 20', goal: 20, dia: 30, ev: 'length', max: true },
+        { id: 'delka30', cat: 'delka', lvl: 2, icon: '🐍', text: 'Měj hada dlouhého 30', goal: 30, dia: 45, ev: 'length', max: true },
+        { id: 'body50', cat: 'body', lvl: 1, icon: '🏆', text: 'Udělej aspoň 50 bodů v jedné hře', goal: 50, dia: 25, ev: 'gameScore', max: true },
+        { id: 'body100', cat: 'body', lvl: 2, icon: '🏆', text: 'Udělej aspoň 100 bodů v jedné hře', goal: 100, dia: 40, ev: 'gameScore', max: true },
+        { id: 'bodyden', cat: 'body', lvl: 1, icon: '⭐', text: 'Nasbírej za den celkem 200 bodů', goal: 200, dia: 30, ev: 'score' },
+        { id: 'zombie5', cat: 'zombie', lvl: 0, icon: '🧟', text: 'Zabij 5 zombie', goal: 5, dia: 20, ev: 'zombie', zombie: true },
+        { id: 'zombie10', cat: 'zombie', lvl: 1, icon: '🧟', text: 'Zabij 10 zombie', goal: 10, dia: 30, ev: 'zombie', zombie: true },
+        { id: 'zombiehry2', cat: 'zombie', lvl: 1, icon: '🧟', text: 'Odehraj 2 hry v zombie módu', goal: 2, dia: 20, ev: 'zombieGame', zombie: true },
+        { id: 'multi1', cat: 'multi', lvl: 1, icon: '👫', text: 'Zahraj si hru pro více hráčů', goal: 1, dia: 30, ev: 'multiGame' },
+        { id: 'multiwin', cat: 'multi', lvl: 2, icon: '🥇', text: 'Vyhraj hru pro více hráčů', goal: 1, dia: 50, ev: 'multiWin' },
+        { id: 'koupit', cat: 'jine', lvl: 0, icon: '🛒', text: 'Kup si něco v obchodě', goal: 1, dia: 15, ev: 'buy' },
+        { id: 'nasadit', cat: 'jine', lvl: 0, icon: '👕', text: 'Nasaď si doplněk nebo hada', goal: 1, dia: 10, ev: 'equip' },
+        { id: 'kolo', cat: 'jine', lvl: 0, icon: '🎡', text: 'Zatoč si kolem štěstí', goal: 1, dia: 15, ev: 'spin' },
+        { id: 'sdilet', cat: 'jine', lvl: 0, icon: '📤', text: 'Sdílej rekord, odznak nebo doplněk', goal: 1, dia: 20, ev: 'share' },
+      ];
+      const DAILY_BY_ID = Object.fromEntries(DAILY_TASKS.map((t) => [t.id, t]));
+      // den začíná v 5:00 (stejně jako adventní kalendář)
+      function dailyDayKey(offsetDays = 0) {
+        const d = new Date(Date.now() - 5 * 60 * 60 * 1000 + offsetDays * 86400000);
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+      }
+      // Úkoly se vybírají podle dne a jména hráče – na všech zařízeních stejné.
+      function dailySeededRandom(seedText) {
+        let h = 2166136261;
+        for (const ch of seedText) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+        return () => {
+          h = (h + 0x6d2b79f5) | 0;
+          let t = Math.imul(h ^ (h >>> 15), 1 | h);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function pickDailyTasks(day, id) {
+        const zombieOk = zombieAvailable();
+        const rnd = dailySeededRandom(`${day}|${id}`);
+        const used = new Set();
+        const out = [];
+        for (const lvl of [0, 1, 2]) {
+          const pool = DAILY_TASKS.filter((t) => t.lvl === lvl && !used.has(t.cat) && (zombieOk || !t.zombie));
+          const t = pool[Math.floor(rnd() * pool.length)];
+          if (!t) continue;
+          used.add(t.cat);
+          out.push(t.id);
+        }
+        return out;
+      }
+      // dnešní úkoly hráče (když je nový den, vyberou se nové)
+      function getDaily() {
+        const id = getProfileId(playerName);
+        if (!id) return null;
+        let d = dailyStoreRead(id);
+        const today = dailyDayKey();
+        if (!d || d.day !== today) {
+          d = { day: today, tasks: pickDailyTasks(today, id), prog: {}, done: [], bonus: false, streak: d?.streak || 0, lastFull: d?.lastFull || null };
+          dailyStoreWrite(id, d);
+        }
+        return d;
+      }
+      function saveDaily(d) {
+        const id = getProfileId(playerName);
+        if (!id) return;
+        dailyStoreWrite(id, d);
+        scheduleProgressUpload(); // ať to mají i ostatní zařízení
+      }
+      // série: platí, jen když byly všechny úkoly splněné včera (nebo dnes)
+      function dailyStreakNow(d) {
+        if (!d || !d.lastFull) return 0;
+        return d.lastFull === dailyDayKey() || d.lastFull === dailyDayKey(-1) ? d.streak : 0;
+      }
+      // Událost ze hry: ev = druh, value = kolik (u „max“ úkolů nejvyšší hodnota)
+      function dailyEvent(ev, value = 1) {
+        const d = getDaily();
+        if (!d) return;
+        let changed = false;
+        const finished = [];
+        for (const tid of d.tasks) {
+          const t = DAILY_BY_ID[tid];
+          if (!t || t.ev !== ev || d.done.includes(tid)) continue;
+          const before = d.prog[tid] || 0;
+          const now = t.max ? Math.max(before, value) : before + value;
+          if (now === before) continue;
+          d.prog[tid] = Math.min(now, t.goal);
+          changed = true;
+          if (now >= t.goal) {
+            d.done.push(tid);
+            finished.push(t);
+          }
+        }
+        if (!changed) return;
+        let gained = 0;
+        const msgs = [];
+        for (const t of finished) {
+          gained += t.dia;
+          msgs.push(`✅ Úkol splněn! ${t.icon} ${t.text} +${t.dia} 💎`);
+        }
+        if (finished.length && !d.bonus && d.tasks.every((tid) => d.done.includes(tid))) {
+          d.bonus = true;
+          gained += DAILY_ALL_BONUS;
+          msgs.push(`🎁 Všechny úkoly splněné! +${DAILY_ALL_BONUS} 💎`);
+          d.streak = d.lastFull === dailyDayKey(-1) ? (d.streak || 0) + 1 : 1;
+          d.lastFull = dailyDayKey();
+          if (d.streak % DAILY_STREAK_DAYS === 0) {
+            gained += DAILY_STREAK_BONUS;
+            msgs.push(`🔥 ${d.streak} dní v řadě! +${DAILY_STREAK_BONUS} 💎`);
+          }
+        }
+        saveDaily(d);
+        if (gained) {
+          diamanty += gained;
+          refreshCurrencyUI();
+          showPlayerNotice(msgs.join(' · '));
+        }
+        updateDailyAlert();
+        if (document.getElementById('dailyOverlay').classList.contains('visible')) renderDaily();
+      }
+      function updateDailyAlert() {
+        const d = getDaily();
+        const btn = document.getElementById('dailyBtn');
+        btn.hidden = !d;
+        document.getElementById('dailyAlert').hidden = !d || d.tasks.every((tid) => d.done.includes(tid));
+      }
+      function dailyTimeLeft() {
+        const now = new Date();
+        const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+          .formatToParts(now).map((x) => [x.type, x.value]));
+        const mins = Number(parts.hour) * 60 + Number(parts.minute);
+        let left = 5 * 60 - mins;
+        if (left <= 0) left += 24 * 60;
+        return `${Math.floor(left / 60)} h ${left % 60} min`;
+      }
+      function renderDaily() {
+        const d = getDaily();
+        if (!d) return;
+        document.getElementById('dailyTimer').textContent = `⏳ Nové úkoly za ${dailyTimeLeft()}`;
+        const streak = dailyStreakNow(d);
+        const toNext = DAILY_STREAK_DAYS - (streak % DAILY_STREAK_DAYS);
+        document.getElementById('dailyStreak').textContent = `🔥 Série: ${streak} ${streak === 1 ? 'den' : streak >= 2 && streak <= 4 ? 'dny' : 'dní'} v řadě · za ${DAILY_STREAK_DAYS} dní v řadě +${DAILY_STREAK_BONUS} 💎 (zbývá ${toNext})`;
+        const doneCount = d.tasks.filter((tid) => d.done.includes(tid)).length;
+        const rows = d.tasks.map((tid, k) => {
+          const t = DAILY_BY_ID[tid];
+          if (!t) return '';
+          const val = d.prog[tid] || 0;
+          const done = d.done.includes(tid);
+          const pct = Math.round((Math.min(val, t.goal) / t.goal) * 100);
+          const locked = t.zombie && !zombieAvailable() && !done;
+          return `<div class="daily-task${done ? ' done' : ''}${locked ? ' locked' : ''}" style="animation-delay:${k * 0.06}s">
+            <div class="daily-ico">${t.icon}</div>
+            <div class="daily-mid"><div class="daily-name">${t.text}${done ? ' ✅' : ''}</div>
+              <div class="daily-bar"><i style="width:${pct}%"></i></div>
+              <div class="daily-cnt">${Math.min(val, t.goal)} / ${t.goal}${locked ? ' · zombie mód dnes nejde' : ''}</div></div>
+            <div class="daily-rew">${done ? '✓ ' : ''}+${t.dia} 💎</div></div>`;
+        }).join('');
+        const bonus = `<div class="daily-task bonus${d.bonus ? ' done' : ''}" style="animation-delay:0.2s">
+          <div class="daily-ico">🎁</div>
+          <div class="daily-mid"><div class="daily-name">Splň všechny ${d.tasks.length} úkoly${d.bonus ? ' ✅' : ''}</div>
+            <div class="daily-cnt">${doneCount} / ${d.tasks.length} hotovo</div></div>
+          <div class="daily-rew">${d.bonus ? '✓ ' : ''}+${DAILY_ALL_BONUS} 💎</div></div>`;
+        document.getElementById('dailyList').innerHTML = rows + bonus;
+      }
+      function openDaily() {
+        hideAllMenuOverlays();
+        document.getElementById('dailyOverlay').classList.add('visible');
+        renderDaily();
+      }
+      function closeDaily() {
+        document.getElementById('dailyOverlay').classList.remove('visible');
+        modeSelectOverlay.classList.add('visible');
+        updateDailyAlert();
+      }
+      document.getElementById('dailyBtn').addEventListener('click', openDaily);
+      document.getElementById('dailyBackBtn').addEventListener('click', closeDaily);
+      updateDailyAlert();
+      // nový den (5:00) – vykřičník a odpočet se obnoví samy
+      setInterval(() => {
+        updateDailyAlert();
+        if (document.getElementById('dailyOverlay').classList.contains('visible')) renderDaily();
+      }, 30000);
 
       // ---------- Živé hlavní menu: malí hadi v pozadí sbírají kostky ----------
       (() => {
@@ -9360,6 +9712,11 @@
         applyAccBonus();
         checkRecord();
         cnt.hry++;
+        dailyEvent('game');
+        if (zombieMode) dailyEvent('zombieGame');
+        dailyEvent('length', snake.length);
+        dailyEvent('gameScore', gameScore);
+        if (gameScore > 0) dailyEvent('score', gameScore);
         bankScoreToDiamanty();
         checkBadgeRewards();
         saveProgress();
@@ -9449,6 +9806,7 @@
         }
         wardrobe.push(skinId);
         refreshCurrencyUI();
+        if (cost) dailyEvent('buy');
         showShopMessage(cost ? `Skin koupen za ${cost} diamantů` : 'Skin máš zdarma');
         openWardrobe();
       }
@@ -10008,6 +10366,7 @@
           diamanty = balance - WHEEL_SPIN_COST;
         }
         wheelSpinning = true;
+        dailyEvent('spin');
         wheelResultEl.textContent = freeSpin
           ? `Víkendové zatočení zdarma (${getWeekendDayLabel()})…`
           : adventSpin ? '🎄 Zatočení zdarma z adventního kalendáře…' : 'Točí se…';
@@ -10154,6 +10513,7 @@
         if (!wardrobe.includes(skinId) || !skinAvailable(skinId)) return;
         equippedSkin = skinId;
         saveProgress();
+        dailyEvent('equip');
         renderWardrobeSkins();
         draw();
       }
@@ -11342,6 +11702,7 @@
         diamanty -= price;
         accOwned.push(id);
         accOn[a.slot] = id; // rovnou nasadit
+        dailyEvent('buy');
         saveProgress();
         refreshCurrencyUI();
         renderAccShop();
@@ -11406,6 +11767,7 @@
           showShopMessage(`Vylepšeno: ${ACC_BY_ID[acc].icon} ${ACC_BY_ID[acc].name} → ${'⭐'.repeat(accLvl[acc])}`);
         } else if (act === 'on') {
           accOn[slot] = acc;
+          dailyEvent('equip');
         } else {
           delete accOn[slot];
         }

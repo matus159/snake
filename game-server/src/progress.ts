@@ -21,6 +21,43 @@ export interface Progress {
   cnt: Record<string, number>;
   // odměny za odznaky už vyzvednuté (název odznaku → úroveň 1–3)
   badgeRew: Record<string, number>;
+  // denní úkoly: den (RRRR-MM-DD), 3 úkoly, postup, splněné, bonus za všechny, série
+  daily?: Daily;
+}
+
+interface Daily {
+  day: string;
+  tasks: string[];
+  prog: Record<string, number>;
+  done: string[];
+  bonus: boolean;
+  streak: number;
+  lastFull: string | null;
+}
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TASK_RE = /^[a-z0-9]{1,20}$/;
+
+function cleanDaily(raw: unknown): Daily | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const d = raw as Record<string, unknown>;
+  if (typeof d.day !== 'string' || !DAY_RE.test(d.day)) return undefined;
+  const tasks = Array.isArray(d.tasks) ? d.tasks.filter((t): t is string => typeof t === 'string' && TASK_RE.test(t)).slice(0, 3) : [];
+  const prog = Object.fromEntries(
+    Object.entries(d.prog && typeof d.prog === 'object' ? (d.prog as Record<string, unknown>) : {})
+      .filter(([k]) => tasks.includes(k))
+      .map(([k, v]) => [k, Math.min(count(v), 100_000)]),
+  );
+  const done = Array.isArray(d.done) ? [...new Set(d.done.filter((t): t is string => typeof t === 'string' && tasks.includes(t)))] : [];
+  return {
+    day: d.day,
+    tasks,
+    prog,
+    done,
+    bonus: d.bonus === true,
+    streak: Math.min(count(d.streak), 100_000),
+    lastFull: typeof d.lastFull === 'string' && DAY_RE.test(d.lastFull) ? d.lastFull : null,
+  };
 }
 
 const CNT_KEYS = ['hry', 'kostky', 'zombie', 'vyhry'];
@@ -85,6 +122,7 @@ function cleanProgress(raw: unknown): Progress {
     cnt: Object.fromEntries(
       CNT_KEYS.map((k) => [k, count(p.cnt && typeof p.cnt === 'object' ? (p.cnt as Record<string, unknown>)[k] : 0)]),
     ),
+    ...(cleanDaily(p.daily) ? { daily: cleanDaily(p.daily) } : {}),
   };
 }
 
