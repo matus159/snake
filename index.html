@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.84">
+  <meta name="snake-version" content="1.99.85">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -4902,6 +4902,39 @@
       .shop-top-bar h2 { font-size: 1.2rem; }
       .shop-stat-diamond { padding: 3px 10px; }
     }
+
+    /* ---------- Jednotná tlačítka: stejně zaoblená, se stínem, po kliknutí se „zmáčknou“ ---------- */
+    /* posun přes „translate“ – nesahá na „transform“, kterým jsou některá tlačítka umístěná */
+    .btn,
+    .egg-btn,
+    .acc-own-btn,
+    .acc-buy {
+      border-radius: 12px !important;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 6px 14px rgba(0, 0, 0, 0.35) !important;
+      transition: transform 0.12s, translate 0.12s, box-shadow 0.12s, filter 0.12s !important;
+    }
+    .btn:hover,
+    .egg-btn:hover,
+    .acc-own-btn:hover,
+    .acc-buy:hover {
+      translate: 0 -2px;
+      filter: brightness(1.08);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 10px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+    .btn:active,
+    .egg-btn:active,
+    .acc-own-btn:active,
+    .acc-buy:active {
+      translate: 0 3px;
+      filter: brightness(0.95);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+    }
+    .btn:disabled {
+      translate: none;
+      filter: grayscale(0.4) brightness(0.8);
+    }
+    .shop-tab:active { translate: 0 2px; }
+    .mode-card:active { translate: 0 3px; }
 </style>
 </head>
 <body>
