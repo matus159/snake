@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.81">
+  <meta name="snake-version" content="1.99.84">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -4721,7 +4721,188 @@
         padding-top: 1.5rem;
       }
     }
-  </style>
+  
+    /* ---------- Vyšperkovaný obchod ---------- */
+    #shopOverlay {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(255, 200, 60, 0.18), transparent 55%),
+        radial-gradient(circle at 0% 100%, rgba(0, 217, 255, 0.08), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(255, 105, 180, 0.08), transparent 45%),
+        #120f0a;
+    }
+    .shop-top-bar {
+      background: linear-gradient(180deg, rgba(255, 215, 0, 0.16), rgba(255, 215, 0, 0.03));
+      border-bottom: 1px solid rgba(255, 215, 0, 0.35);
+    }
+    .shop-top-bar h2 {
+      font-size: 1.6rem;
+      letter-spacing: 1px;
+      text-shadow: 0 0 18px rgba(255, 215, 0, 0.7), 0 2px 0 #7a5a00;
+    }
+    .shop-stat-diamond {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 217, 255, 0.12);
+      border: 1px solid rgba(0, 217, 255, 0.5);
+      box-shadow: 0 0 14px rgba(0, 217, 255, 0.25);
+    }
+    .shop-stat-diamond .shop-stat-label { font-size: 0.8rem; }
+    .shop-tab {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .shop-tab:hover { transform: translateY(-2px); }
+    .shop-tab.active { box-shadow: 0 0 16px rgba(0, 255, 136, 0.45); }
+    .shop-skin-box {
+      position: relative;
+      overflow: hidden;
+      width: 112px;
+      box-sizing: border-box;
+      padding: 12px 10px 10px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(10, 10, 18, 0.85) 60%);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+      animation: shopCardIn 0.45s cubic-bezier(.2, 1.4, .5, 1) both;
+    }
+    .shop-skins-row .shop-skin-box:nth-child(2) { animation-delay: 0.04s; }
+    .shop-skins-row .shop-skin-box:nth-child(3) { animation-delay: 0.08s; }
+    .shop-skins-row .shop-skin-box:nth-child(4) { animation-delay: 0.12s; }
+    .shop-skins-row .shop-skin-box:nth-child(5) { animation-delay: 0.16s; }
+    .shop-skins-row .shop-skin-box:nth-child(n+6) { animation-delay: 0.2s; }
+    @keyframes shopCardIn { from { opacity: 0; transform: translateY(16px) scale(0.92); } }
+    .shop-skin-box:hover {
+      transform: translateY(-5px) scale(1.04);
+      border-color: rgba(255, 215, 0, 0.7);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 215, 0, 0.35);
+    }
+    /* třpyt přes kartu */
+    .shop-skin-box::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -70%;
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      transform: skewX(-20deg);
+      animation: shopShine 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .shop-skins-row .shop-skin-box:nth-child(2n)::after { animation-delay: 1.2s; }
+    .shop-skins-row .shop-skin-box:nth-child(3n)::after { animation-delay: 2.4s; }
+    @keyframes shopShine { 0%, 70% { left: -70%; } 100% { left: 140%; } }
+    .shop-skin-preview { background: #0b0b12; border-radius: 8px; box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.6); }
+    .shop-skin-name {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 1px 2px #000;
+    }
+    .shop-skin-label {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 217, 255, 0.14);
+      border: 1px solid rgba(0, 217, 255, 0.4);
+      white-space: nowrap;
+    }
+    .shop-skin-label.owned {
+      white-space: normal;
+      background: rgba(0, 255, 136, 0.12);
+      border-color: rgba(0, 255, 136, 0.45);
+      border-radius: 10px;
+      font-size: 0.6rem;
+    }
+    .shop-wardrobe-box {
+      width: 76px;
+      height: 76px;
+      border-radius: 16px;
+      font-size: 0.68rem;
+      line-height: 1.5;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .shop-wardrobe-box:hover { transform: translateY(-4px) scale(1.06); }
+    .shop-wardrobe-box { flex-direction: column; gap: 2px; }
+    .shop-wardrobe-box .swb-ico { font-size: 1.7rem; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+    /* štítky HIT / TOP */
+    .shop-badge {
+      position: absolute;
+      top: 6px;
+      right: -26px;
+      z-index: 2;
+      width: 90px;
+      padding: 2px 0;
+      transform: rotate(35deg);
+      text-align: center;
+      font-size: 0.55rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .shop-badge.hot { background: linear-gradient(90deg, #ff3d00, #ff9100); }
+    .shop-badge.top { background: linear-gradient(90deg, #7b2ff7, #f107a3); }
+    /* větší karty a náhledy na počítači */
+    @media (pointer: fine) {
+      .shop-skin-box { width: 128px; padding: 14px 10px 12px; }
+      .shop-skin-preview { transform: scale(1.18); margin: 4px 0; }
+      .shop-skin-img { transform: scale(1.18); margin: 4px auto 6px; }
+      .shop-skin-name { font-size: 0.85rem; }
+      .shop-skin-label { font-size: 0.7rem; }
+      .shop-content { padding-left: 110px; padding-right: 110px; }
+      .shop-skins-row { transform: none; }
+    }
+    .acc-item { transition: transform 0.18s, box-shadow 0.18s; }
+    .acc-item:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 14px var(--r, rgba(255, 215, 0, 0.4)); }
+    /* had se po najetí myší vlní */
+    .shop-skin-box:hover .shop-skin-preview span { animation: shopWiggle 0.5s ease-in-out infinite alternate; }
+    .shop-skin-box:hover .shop-skin-preview span:nth-child(2) { animation-delay: 0.08s; }
+    .shop-skin-box:hover .shop-skin-preview span:nth-child(3) { animation-delay: 0.16s; }
+    .shop-skin-box:hover .shop-skin-preview span:nth-child(4) { animation-delay: 0.24s; }
+    .shop-skin-box:hover .shop-skin-img { animation: shopBob 0.6s ease-in-out infinite alternate; }
+    @keyframes shopWiggle { to { transform: translateY(-4px); } }
+    @keyframes shopBob { to { transform: scale(1.18) translateY(-3px); } }
+    /* poletující třpytky v pozadí obchodu */
+    .shop-body::before,
+    .shop-body::after {
+      content: '✦      ✧          ✦     ✧        ✦';
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      white-space: pre;
+      text-align: center;
+      font-size: 18px;
+      letter-spacing: 22px;
+      color: rgba(255, 215, 0, 0.35);
+      animation: shopSparkle 6s ease-in-out infinite;
+    }
+    .shop-body::before { top: 12%; }
+    .shop-body::after { bottom: 10%; animation-delay: 3s; color: rgba(0, 217, 255, 0.3); }
+    @keyframes shopSparkle { 0%, 100% { opacity: 0.2; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-8px); } }
+    @media (pointer: coarse) and (orientation: landscape) {
+      .shop-skin-box {
+        width: auto;
+        padding: 6px 10px;
+        border-radius: 12px;
+        gap: 8px;
+      }
+      .shop-skin-name { order: -2; min-width: 4.5em; text-align: left; }
+      .shop-skin-label { order: 0; }
+      .shop-skin-box:has(.shop-badge) { padding-right: 38px; }
+      .shop-content { padding-left: 92px; padding-right: 92px; }
+      .shop-skin-name { min-width: 5.2em; }
+      .shop-wardrobe-box { width: 62px; height: 62px; font-size: 0.6rem; border-radius: 13px; }
+      .shop-top-bar h2 { font-size: 1.2rem; }
+      .shop-stat-diamond { padding: 3px 10px; }
+    }
+</style>
 </head>
 <body>
   <div class="update-intro" id="updateIntro" aria-hidden="true">
@@ -5029,7 +5210,7 @@
       </div>
       <div id="shopOverlay" class="overlay">
         <div class="shop-top-bar">
-          <h2>Obchod</h2>
+          <h2>🛒 Obchod</h2>
           <div class="shop-currencies">
             <div class="shop-stat shop-stat-diamond">
               <div class="shop-stat-label"><svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg>Diamanty</div>
@@ -5056,56 +5237,65 @@
                   <div class="shop-skin-preview">
                     <span></span><span></span><span></span><span></span>
                   </div>
+                  <div class="shop-skin-name">Červený</div>
                   <div class="shop-skin-label">50 <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span class="diamanty-word">diamanty</span></div>
                 </div>
                 <div class="shop-skin-box shop-skin-white" id="shopWhiteSkinBtn">
                   <div class="shop-skin-preview white-skin">
                     <span></span><span></span><span></span><span></span>
                   </div>
+                  <div class="shop-skin-name">Bílý</div>
                   <div class="shop-skin-label">10 <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span class="diamanty-word">diamanty</span></div>
                 </div>
                 <div class="shop-skin-box shop-skin-blue" id="shopBlueSkinBtn">
                   <div class="shop-skin-preview blue-skin">
                     <span></span><span></span><span></span><span></span>
                   </div>
+                  <div class="shop-skin-name">Modrý</div>
                   <div class="shop-skin-label">10 <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span class="diamanty-word">diamanty</span></div>
                 </div>
                 <div class="shop-skin-box shop-skin-pink" id="shopPinkSkinBtn">
                   <div class="shop-skin-preview pink-skin">
                     <span></span><span></span><span></span><span></span>
                   </div>
+                  <div class="shop-skin-name">Růžový</div>
                   <div class="shop-skin-label">10 <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span class="diamanty-word">diamanty</span></div>
                 </div>
                 <div class="shop-skin-box shop-skin-yellow" id="shopYellowSkinBtn">
                   <div class="shop-skin-preview yellow-skin">
                     <span></span><span></span><span></span><span></span>
                   </div>
+                  <div class="shop-skin-name">Žlutý</div>
                   <div class="shop-skin-label">10 <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span class="diamanty-word">diamanty</span></div>
                 </div>
                 <div class="shop-skin-box test-only-skin hidden" id="shopAngelSkinBtn">
                   <img class="shop-skin-img" src="/skin-angel.png" alt="Duhový anděl">
+                  <div class="shop-skin-name">Duhový anděl</div>
                   <div class="shop-skin-label">zdarma</div>
                 </div>
                 <div class="shop-skin-box test-only-skin hidden" id="shopDevilSkinBtn">
                   <img class="shop-skin-img" src="/skin-devil.png" alt="Čert">
+                  <div class="shop-skin-name">Čert</div>
                   <div class="shop-skin-label">zdarma</div>
                 </div>
                 <div class="shop-skin-box" id="shopFireSkinBtn">
                   <img class="shop-skin-img" src="/skin-fire.png" alt="Ohnivý">
+                  <div class="shop-skin-name">Ohnivý</div>
                   <div class="shop-skin-label">100 <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span class="diamanty-word">diamantů</span></div>
                 </div>
                 <div class="shop-skin-box" id="shopMelonSkinBtn">
                   <img class="shop-skin-img" src="/skin-melon.png" alt="Melounový">
+                  <div class="shop-skin-name">Melounový</div>
                   <div class="shop-skin-label">100 <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span class="diamanty-word">diamantů</span></div>
                 </div>
               </div>
             </div>
             <div class="shop-left-column">
-              <div class="shop-wardrobe-box shop-stats-box" id="shopStatsBtn">📊<br>Statistiky</div>
+              <div class="shop-wardrobe-box shop-stats-box" id="shopStatsBtn"><span class="swb-ico">📊</span>Statistiky</div>
             </div>
             <div class="shop-right-column">
-              <div class="shop-wardrobe-box" id="shopWardrobeBtn">Šatna</div>
-              <div class="shop-wardrobe-box shop-gift-box" id="shopGiftBtn">🎁<br>Dárek</div>
+              <div class="shop-wardrobe-box" id="shopWardrobeBtn"><span class="swb-ico">👕</span>Šatna</div>
+              <div class="shop-wardrobe-box shop-gift-box" id="shopGiftBtn"><span class="swb-ico">🎁</span>Dárek</div>
             </div>
           </div>
         </div>
