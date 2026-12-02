@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.4">
+  <meta name="snake-version" content="2.0.5">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5353,6 +5353,85 @@
       .cm-title { font-size: 1.3rem; }
       .cm-desc { font-size: 0.78rem; }
       .cm-go { padding: 0.55rem 1.8rem; font-size: 1rem; }
+    }
+
+    /* ---------- Hezčí profil (bez rámečku, barevné dlaždice) ---------- */
+    .profile-card {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 1.4rem;
+      width: min(960px, 96%);
+      max-height: calc(100% - 80px);
+      padding: 0.6rem 0.8rem;
+      background: none;
+      border: none;
+      box-shadow: none;
+    }
+    .profile-left {
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 1rem 0.8rem;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 210, 63, 0.14), rgba(14, 14, 24, 0.9) 65%);
+      border: 1px solid rgba(255, 210, 63, 0.25);
+    }
+    #profileCanvas {
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+    .profile-name { font-size: 2rem; text-shadow: 0 0 16px rgba(255, 255, 255, 0.15); }
+    .profile-rank {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 210, 63, 0.12);
+      border: 1px solid rgba(255, 210, 63, 0.45);
+    }
+    .profile-rank:empty { display: none; }
+    .profile-acc span {
+      padding: 0.25rem 0.45rem;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 1.25rem;
+    }
+    .profile-right h2 { font-size: 1.35rem; text-shadow: 0 0 12px rgba(0, 217, 255, 0.45); }
+    .profile-stats { grid-template-columns: repeat(3, 1fr); gap: 0.55rem; }
+    .profile-stat {
+      position: relative;
+      overflow: hidden;
+      padding: 0.6rem 0.5rem 0.55rem;
+      border-radius: 14px;
+      text-align: center;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--c) 18%, transparent), rgba(14, 14, 24, 0.92) 70%);
+      border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      animation: lbRowIn 0.35s ease-out both;
+    }
+    .profile-stat:last-child:nth-child(odd) { grid-column: auto; }
+    .profile-stat:nth-child(2) { animation-delay: 0.03s; }
+    .profile-stat:nth-child(3) { animation-delay: 0.06s; }
+    .profile-stat:nth-child(4) { animation-delay: 0.09s; }
+    .profile-stat:nth-child(5) { animation-delay: 0.12s; }
+    .profile-stat:nth-child(6) { animation-delay: 0.15s; }
+    .profile-stat:nth-child(7) { animation-delay: 0.18s; }
+    .profile-stat:nth-child(8) { animation-delay: 0.21s; }
+    .profile-stat:nth-child(9) { animation-delay: 0.24s; }
+    .profile-stat .ps-ico { font-size: 1.4rem; line-height: 1; }
+    .profile-stat .v { margin-top: 0.2rem; font-size: 1.25rem; color: var(--c) !important; }
+    .profile-stat .l { margin-top: 0.1rem; font-size: 0.66rem; color: #9aa0b4 !important; }
+    .profile-badges { margin-top: 0.8rem; }
+    .profile-badge { padding: 0.3rem 0.55rem; font-size: 0.85rem; background: rgba(255, 255, 255, 0.05); }
+    @media (max-height: 500px), (max-width: 640px) {
+      .profile-card { gap: 0.6rem; padding: 0.3rem 0.5rem; max-height: calc(100% - 50px); }
+      .profile-left { padding: 0.5rem; justify-content: flex-start; }
+      #profileCanvas { max-width: 240px; }
+      .profile-name { font-size: 1.2rem; }
+      .profile-stats { gap: 0.35rem; }
+      .profile-stat { padding: 0.35rem 0.3rem; }
+      .profile-stat .ps-ico { font-size: 1rem; }
+      .profile-stat .v { font-size: 0.95rem; margin-top: 0.1rem; }
+      .profile-stat .l { font-size: 0.58rem; }
+      .profile-right h2 { font-size: 1rem; margin-bottom: 0.4rem; }
     }
 </style>
 </head>
@@ -13040,13 +13119,19 @@
         const skins = me ? wardrobe.filter(skinAvailable).length : d.skins;
         const skinTotal = Object.keys(SKIN_NAMES).length - 1;
         const dash = loading ? '…' : '—';
-        const stat = (l, v, color = '') => `<div class="profile-stat"><div class="l">${l}</div><div class="v"${color ? ` style="color:${color}"` : ''}>${v}</div></div>`;
+        const fmtN = (n) => (n == null ? dash : Number(n).toLocaleString('cs-CZ'));
+        const cc = me ? cnt : d.cnt || {};
+        const stat = (ico, l, v, color) => `<div class="profile-stat" style="--c:${color}"><div class="ps-ico">${ico}</div><div class="v">${v}</div><div class="l">${l}</div></div>`;
         document.getElementById('profileStats').innerHTML = [
-          stat('💎 Diamanty', dia ?? dash, '#7ff7ff'),
-          stat('🏆 Nejlepší skóre', d.bestScore ?? dash, '#00ff88'),
-          stat('🎩 Doplňky', accCount != null ? `${accCount} <small>/ ${ACCESSORIES.length}</small>` : dash),
-          stat('⭐ Bonus bodů', `+${bonus} %`, '#ffd23f'),
-          stat('🐍 Hadi', skins != null ? `${skins} <small>/ ${skinTotal}</small>` : dash),
+          stat('💎', 'Diamanty', fmtN(dia), '#00d9ff'),
+          stat('🏆', 'Nejlepší skóre', fmtN(d.bestScore), '#00ff88'),
+          stat('⭐', 'Bonus bodů', `+${bonus} %`, '#ffd23f'),
+          stat('🐍', 'Hadi', skins != null ? `${skins} <small>/ ${skinTotal}</small>` : dash, '#7bdc5a'),
+          stat('🎩', 'Doplňky', accCount != null ? `${accCount} <small>/ ${ACCESSORIES.length}</small>` : dash, '#c45cff'),
+          stat('🎮', 'Odehráno her', fmtN(cc.hry), '#3bb4ff'),
+          stat('🍬', 'Snědeno kostek', fmtN(cc.kostky), '#ff5fa2'),
+          stat('🧟', 'Zabito zombie', fmtN(cc.zombie), '#9be36b'),
+          stat('🥇', 'Výhry (více hráčů)', fmtN(cc.vyhry), '#ff9f1c'),
         ].join('');
         document.getElementById('profileNote').textContent = me ? 'Tohle je tvůj profil – takhle tě vidí ostatní.' : '';
         badgeOwner = d.name;
