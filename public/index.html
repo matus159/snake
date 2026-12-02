@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.6">
+  <meta name="snake-version" content="2.0.7">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -11958,8 +11958,21 @@
         // o Vánocích (10. 11. – 25. 12.) je vánoční animace (všechna zařízení), 26. 12. zase původní
         const [im, id] = pragueMonthDay();
         const xmas = (im === 11 && id >= 10) || (im === 12 && id <= 25);
-        const introBase = xmas ? `${base}-vanoce` : base;
+        // v angličtině anglická animace (SNAKE / collect cubes / Merry Christmas!)
+        const langBase = window.snakeLang && window.snakeLang() === 'en' ? `${base}-en` : base;
+        const introBase = xmas ? `${langBase}-vanoce` : langBase;
         video.src = video.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? `${introBase}.mp4` : `${introBase}.webm`;
+        // anglické video se nenačte? pustit české
+        if (langBase !== base) {
+          const csBase = xmas ? `${base}-vanoce` : base;
+          video.onerror = () => {
+            video.onerror = null;
+            video.src = video.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? `${csBase}.mp4` : `${csBase}.webm`;
+            video.play().catch(() => {});
+          };
+        } else {
+          video.onerror = null;
+        }
         // na počítači může být celá hra zmenšená (fitDesktopZoom) – animace ať je vždy přes celé okno
         const z = parseFloat(document.body.style.zoom) || 1;
         box.style.zoom = z !== 1 ? String(1 / z) : '';
