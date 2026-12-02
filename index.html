@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.0">
+  <meta name="snake-version" content="2.0.1">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5230,6 +5230,129 @@
       .news-ico { font-size: 20px; }
       .news-btn { padding: 0.55rem 1rem; }
     }
+
+    /* ---------- Hlavní menu jako v konzolových hrách (seznam vlevo, náhled vpravo) ---------- */
+    #modeSelectOverlay { justify-content: stretch; align-items: stretch; padding: 0; overflow: hidden; }
+    #modeSelectOverlay > .btn,
+    #modeSelectOverlay > .mode-select-wrap { display: none !important; }
+    .cm { position: relative; flex: 1; display: grid; grid-template-columns: minmax(230px, 33%) 1fr; min-height: 0; width: 100%; }
+    .cm-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      padding: 18px 22px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+      overflow-y: auto;
+    }
+    .cm-logo {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: 6px;
+      margin: 0 0 10px 8px;
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      text-shadow: none !important;
+      filter: drop-shadow(0 0 12px rgba(0, 255, 136, 0.35));
+    }
+    .cm-list { display: flex; flex-direction: column; gap: 2px; }
+    .cm-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 9px 14px;
+      border: none;
+      border-radius: 12px;
+      background: none;
+      color: #9aa0b4;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, translate 0.15s;
+    }
+    .cm-item .cm-i { width: 1.5em; text-align: center; }
+    .cm-item.on {
+      color: #0a0a12 !important;
+      text-shadow: none !important;
+      background: linear-gradient(90deg, #00ff88, #00d9ff);
+      box-shadow: 0 0 18px rgba(0, 255, 136, 0.35);
+      translate: 4px 0;
+    }
+    .cm-item.on::after { content: '◀'; margin-left: auto; font-size: 0.75em; }
+    .cm-item.locked { opacity: 0.45; }
+    .cm-badge {
+      margin-left: auto;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      box-sizing: border-box;
+      border-radius: 999px;
+      background: #ff3b3b;
+      color: #fff !important;
+      text-shadow: none !important;
+      font-size: 11px;
+      display: inline-grid;
+      place-items: center;
+    }
+    .cm-item.on .cm-badge { margin-left: 8px; }
+    .cm-sep { height: 1px; margin: 6px 8px; background: rgba(255, 255, 255, 0.08); }
+    .cm-right { position: relative; display: flex; flex-direction: column; min-width: 0; }
+    .cm-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 16px 18px 0; }
+    .cm-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cm-name { background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.4); color: #00ff88; cursor: pointer; }
+    .cm-edit { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); cursor: pointer; padding: 6px 10px; }
+    .cm-dia { background: rgba(0, 217, 255, 0.12); border: 1px solid rgba(0, 217, 255, 0.5); color: #7fe9ff !important; }
+    .cm-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 24px 24px;
+      text-align: center;
+    }
+    .cm-big-ico { font-size: 4.2rem; line-height: 1; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6)); animation: cmPop 0.35s cubic-bezier(.2, 1.4, .5, 1) both; }
+    .cm-snake { display: flex; gap: 6px; rotate: -4deg; }
+    .cm-snake i { display: block; width: 38px; height: 38px; border-radius: 8px; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.5); }
+    @keyframes cmPop { from { opacity: 0; transform: scale(0.7); } }
+    .cm-title { font-size: 2rem; font-weight: 900; color: #fff !important; }
+    .cm-desc { max-width: 90%; color: #9aa0b4 !important; font-size: 0.95rem; line-height: 1.5; }
+    .cm-go { padding: 0.85rem 2.6rem; font-size: 1.3rem; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 255, 136, 0.3) !important; }
+    .cm-go:disabled { cursor: default; }
+    .cm-hint { font-size: 0.75rem; color: #5f6478 !important; }
+    @media (pointer: coarse) { .cm-hint { display: none; } }
+    @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+      .cm { grid-template-columns: minmax(200px, 32%) 1fr; }
+      .cm-left { padding: 8px 10px; }
+      .cm-logo { font-size: 1.8rem; margin-bottom: 4px; letter-spacing: 4px; }
+      .cm-item { padding: 5px 10px; font-size: 0.78rem; gap: 8px; }
+      .cm-sep { margin: 3px 6px; }
+      .cm-top { padding: 8px 10px 0; }
+      .cm-chip { font-size: 0.72rem; padding: 4px 9px; }
+      .cm-panel { gap: 8px; padding: 4px 14px 12px; }
+      .cm-big-ico { font-size: 2.6rem; }
+      .cm-snake i { width: 24px; height: 24px; }
+      .cm-title { font-size: 1.3rem; }
+      .cm-desc { font-size: 0.78rem; }
+      .cm-go { padding: 0.55rem 1.8rem; font-size: 1rem; }
+    }
 </style>
 </head>
 <body>
@@ -5326,6 +5449,26 @@
       <div class="tacos-countdown" id="tacosCountdown" role="status"></div>
       <div id="modeSelectOverlay" class="overlay visible">
         <canvas class="menu-bg" id="menuBg" aria-hidden="true"></canvas>
+        <div class="cm" id="consoleMenu">
+          <div class="cm-left">
+            <div class="cm-logo">HAD</div>
+            <div class="cm-list" id="cmList" role="menu"></div>
+          </div>
+          <div class="cm-right">
+            <div class="cm-top">
+              <button type="button" class="cm-chip cm-name" id="cmName" title="Profil"></button>
+              <button type="button" class="cm-chip cm-edit" id="cmEdit" title="Změnit jméno">✏️</button>
+              <span class="cm-chip cm-dia" id="cmDia"></span>
+            </div>
+            <div class="cm-panel" id="cmPanel">
+              <div class="cm-big-ico" id="cmIco"></div>
+              <div class="cm-title" id="cmTitle"></div>
+              <div class="cm-desc" id="cmDesc"></div>
+              <button type="button" class="btn cm-go" id="cmGo"></button>
+              <div class="cm-hint">šipky ↑ ↓ vybírají · Enter potvrdí</div>
+            </div>
+          </div>
+        </div>
         <button type="button" class="btn btn-small leaderboard-btn" id="leaderboardBtn">Žebříček</button>
         <button type="button" class="btn btn-small daily-btn" id="dailyBtn">✅ Denní úkoly<span class="daily-alert" id="dailyAlert" hidden>!</span></button>
         <button type="button" class="btn btn-small friends-btn" id="friendsBtn">Kamarádi<span class="friends-badge" id="friendsBadge" hidden></span></button>
@@ -9502,6 +9645,128 @@
         } catch {}
       }
       document.getElementById('recordShareBtn').addEventListener('click', shareRecord);
+
+      // ---------- Hlavní menu jako v konzolových hrách: seznam vlevo, náhled vpravo ----------
+      // Nové menu jen „mačká“ původní tlačítka (ta jsou skrytá), takže všechno funguje jako dřív.
+      (() => {
+        const list = document.getElementById('cmList');
+        const overlay = document.getElementById('modeSelectOverlay');
+        const $ = (id) => document.getElementById(id);
+        const fmt = (n) => Number(n || 0).toLocaleString('cs-CZ');
+        const ITEMS = [
+          { id: 'play', icon: '🐍', label: 'HRÁT', btn: 'singlePlayerBtn', go: '▶ JEĎ!', title: 'Hra pro jednoho',
+            desc: () => {
+              const r = readRecord(getProfileId(playerName));
+              return `Sbírej kostky, rosti a překonej svůj rekord${r ? ` 🏆 ${fmt(r)}` : ''}.`;
+            } },
+          { id: 'multi', icon: '👥', label: 'VÍCE HRÁČŮ', btn: 'multiPlayerBtn', go: '▶ DO LOBBY', title: 'Hra pro více hráčů', desc: () => 'Hraj online s kamarády – kdo bude mít nejdelšího hada?' },
+          { id: 'zombie', icon: '🧟', label: 'ZOMBIE', btn: 'zombieModeBtn', go: '▶ JEĎ!', title: 'Zombie mód',
+            locked: () => !zombieAvailable(),
+            desc: () => (zombieAvailable() ? 'Sbírej kostky a utíkej před zombíky. Za každého zabitého jsou diamanty!' : '🔒 Jen v pondělí, úterý a pátek.') },
+          { sep: true },
+          { id: 'daily', icon: '✅', label: 'ÚKOLY', btn: 'dailyBtn', go: 'Otevřít', title: 'Denní úkoly',
+            badge: () => ($('dailyAlert').hidden ? '' : '!'),
+            desc: () => {
+              const d = getDaily();
+              if (!d) return 'Každý den 3 nové úkoly a diamanty za ně.';
+              const done = d.tasks.filter((t) => d.done.includes(t)).length;
+              return `Splněno ${done} / ${d.tasks.length} · nové úkoly za ${dailyTimeLeft()}`;
+            } },
+          { id: 'shop', icon: '🛒', label: 'OBCHOD', btn: 'menuShopBtn', go: 'Otevřít', title: 'Obchod', desc: () => `Hadi a doplňky. Máš 💎 ${fmt(diamanty)}.` },
+          { id: 'lb', icon: '🏆', label: 'ŽEBŘÍČEK', btn: 'leaderboardBtn', go: 'Otevřít', title: 'Žebříček', desc: () => 'Kdo má nejvíc diamantů? Najdi se na stupních vítězů.' },
+          { id: 'friends', icon: '👫', label: 'KAMARÁDI', btn: 'friendsBtn', go: 'Otevřít', title: 'Kamarádi',
+            badge: () => ($('friendsBadge').hidden ? '' : $('friendsBadge').textContent || '!'),
+            desc: () => 'Přidej si kamarády a porovnej se s nimi.' },
+          { id: 'advent', icon: '🎄', label: 'ADVENT', btn: 'adventBtn', go: 'Otevřít', title: 'Adventní kalendář',
+            show: () => !$('adventBtn').hidden,
+            badge: () => ($('adventDot').hidden ? '' : '!'),
+            desc: () => 'Každý den jedno okénko s dárkem.' },
+          { id: 'transfer', icon: '📲', label: 'PŘENOS', btn: 'transferBtn', go: 'Otevřít', title: 'Přenos', desc: () => 'Hraj na jiném zařízení se stejnými diamanty a hady.' },
+        ];
+        let sel = 'play';
+        const visible = () => ITEMS.filter((it) => !it.sep && (!it.show || it.show()));
+        function activate(id) {
+          const it = ITEMS.find((x) => x.id === id);
+          if (!it || (it.locked && it.locked())) return;
+          $(it.btn).click();
+        }
+        function renderPanel() {
+          const it = ITEMS.find((x) => x.id === sel) || ITEMS[0];
+          const ico = $('cmIco');
+          ico.replaceWith(ico.cloneNode(false)); // znovu spustit animaci
+          const ni = $('cmIco');
+          if (it.id === 'play') {
+            ni.className = 'cm-big-ico cm-snake';
+            ni.innerHTML = ['#b4ff58', '#8cf07a', '#5fe39c', '#3ad6c0', '#00d9ff'].map((c) => `<i style="background:${c}"></i>`).join('');
+          } else {
+            ni.className = 'cm-big-ico';
+            ni.textContent = it.icon;
+          }
+          $('cmTitle').textContent = it.title;
+          $('cmDesc').textContent = it.desc();
+          const go = $('cmGo');
+          go.textContent = it.locked && it.locked() ? '🔒 Dnes zavřeno' : it.go;
+          go.disabled = !!(it.locked && it.locked());
+        }
+        function render() {
+          const shown = ITEMS.filter((it) => it.sep || !it.show || it.show());
+          if (!visible().some((it) => it.id === sel)) sel = 'play';
+          list.innerHTML = shown.map((it) => {
+            if (it.sep) return '<div class="cm-sep" aria-hidden="true"></div>';
+            const b = it.badge ? it.badge() : '';
+            const locked = it.locked && it.locked();
+            return `<button type="button" role="menuitem" class="cm-item${it.id === sel ? ' on' : ''}${locked ? ' locked' : ''}" data-id="${it.id}"><span class="cm-i">${it.icon}</span>${it.label}${b ? `<span class="cm-badge">${b}</span>` : ''}</button>`;
+          }).join('');
+          // jméno a diamanty nahoře
+          const g = document.querySelector('#modeSelectGreeting span');
+          const nm = $('cmName');
+          nm.innerHTML = `👤 ${g ? g.innerHTML : ''}`;
+          nm.className = `cm-chip cm-name ${g ? g.className : ''}`;
+          $('cmDia').textContent = `💎 ${fmt(diamanty)}`;
+          renderPanel();
+        }
+        function select(id) {
+          if (id === sel) return;
+          sel = id;
+          list.querySelectorAll('.cm-item').forEach((b) => b.classList.toggle('on', b.dataset.id === id));
+          renderPanel();
+        }
+        list.addEventListener('click', (e) => {
+          const b = e.target.closest('.cm-item');
+          if (!b) return;
+          select(b.dataset.id);
+          activate(b.dataset.id);
+        });
+        list.addEventListener('mouseover', (e) => {
+          const b = e.target.closest('.cm-item');
+          if (b) select(b.dataset.id);
+        });
+        $('cmGo').addEventListener('click', () => activate(sel));
+        $('cmName').addEventListener('click', () => { if (playerName) openProfile(playerName, 'menu'); });
+        $('cmEdit').addEventListener('click', () => $('changeNameModeBtn').click());
+        document.addEventListener('keydown', (e) => {
+          if (!overlay.classList.contains('visible') || running) return;
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+          if (!document.getElementById('newsPop')?.hidden) return;
+          const ids = visible().map((it) => it.id);
+          const i = ids.indexOf(sel);
+          if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+            e.preventDefault();
+            select(ids[(i + 1) % ids.length]);
+          } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            e.preventDefault();
+            select(ids[(i - 1 + ids.length) % ids.length]);
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            activate(sel);
+          }
+        });
+        // obnovit, když se menu ukáže, a občas (diamanty, vykřičníky, advent)
+        new MutationObserver(() => { if (overlay.classList.contains('visible')) render(); })
+          .observe(overlay, { attributes: true, attributeFilter: ['class'] });
+        setInterval(() => { if (overlay.classList.contains('visible')) render(); }, 3000);
+        render();
+      })();
 
       // ---------- Okénko „Co je nového“: jednou po nové verzi (jen hráčům, kteří už hráli) ----------
       const NEWS = {
