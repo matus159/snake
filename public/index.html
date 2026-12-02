@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.99">
+  <meta name="snake-version" content="2.0.0">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5165,11 +5165,85 @@
       #nameOverlay .name-input { padding: 0.5rem 3.4rem 0.5rem 0.8rem; font-size: 1rem; }
       #nameBtn { padding: 0.5rem 1rem; }
     }
+
+    /* ---------- Okénko „Co je nového“ po nové verzi ---------- */
+    .news-pop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      box-sizing: border-box;
+      background: rgba(5, 5, 12, 0.72);
+      animation: newsFade 0.3s ease both;
+    }
+    .news-pop[hidden] { display: none; }
+    @keyframes newsFade { from { opacity: 0; } }
+    .news-card {
+      width: min(500px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
+      box-sizing: border-box;
+      padding: 22px 26px 20px;
+      border-radius: 22px;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(255, 215, 0, 0.12), #14121e 45%);
+      border: 2px solid #ffd700;
+      box-shadow: 0 0 40px rgba(255, 215, 0, 0.3), 0 14px 34px rgba(0, 0, 0, 0.6);
+      animation: recordPop 0.5s cubic-bezier(.2, 1.4, .5, 1) both;
+    }
+    .news-ver {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      color: #081018 !important;
+      text-shadow: none !important;
+      font-weight: 900;
+      font-size: 0.8rem;
+    }
+    .news-card h2 { margin: 0.5rem 0 0.2rem; color: #ffd700; font-size: 1.6rem; text-shadow: 0 0 14px rgba(255, 215, 0, 0.55); }
+    .news-sub { margin: 0 0 0.9rem; color: #9aa0b4; font-size: 0.85rem; }
+    .news-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: lbRowIn 0.35s ease-out both;
+    }
+    .news-ico { font-size: 24px; flex: none; }
+    .news-t { font-weight: 900; color: #e8e8e8; font-size: 0.95rem; }
+    .news-d { font-size: 0.75rem; color: #9aa0b4; margin-top: 2px; }
+    .news-btn { width: 100%; margin-top: 8px; padding: 0.75rem 1rem; font-size: 1rem; }
+    @media (max-height: 500px) {
+      .news-card { width: min(640px, 100%); padding: 10px 16px 12px; }
+      .news-card h2 { font-size: 1.15rem; margin: 0.3rem 0 0.1rem; }
+      .news-sub { margin-bottom: 0.5rem; }
+      #newsList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .news-item { padding: 6px 10px; margin: 0; }
+      .news-ico { font-size: 20px; }
+      .news-btn { padding: 0.55rem 1rem; }
+    }
 </style>
 </head>
 <body>
+  <div class="news-pop" id="newsPop" hidden>
+    <div class="news-card" role="dialog" aria-labelledby="newsTitle">
+      <div class="news-ver" id="newsVer"></div>
+      <h2 id="newsTitle">🎉 Co je nového</h2>
+      <p class="news-sub">Tohle přibylo od minule:</p>
+      <div id="newsList"></div>
+      <button type="button" class="btn news-btn" id="newsBtn">Super, jdu hrát! 🐍</button>
+    </div>
   <div class="update-intro" id="updateIntro" aria-hidden="true">
     <video id="updateIntroVideo" playsinline preload="none"></video>
+  </div>
     <button type="button" class="intro-sound" id="updateIntroSound" hidden>🔊 Klepni pro zvuk</button>
     <button type="button" class="intro-start" id="updateIntroStart" hidden><img src="/icon-192.png" alt=""><span id="updateIntroStartText">Klepni pro start 🐍</span></button>
     <button type="button" class="intro-skip" id="updateIntroSkip">Přeskočit ⏭</button>
@@ -9428,6 +9502,44 @@
         } catch {}
       }
       document.getElementById('recordShareBtn').addEventListener('click', shareRecord);
+
+      // ---------- Okénko „Co je nového“: jednou po nové verzi (jen hráčům, kteří už hráli) ----------
+      const NEWS = {
+        '2.0.0': [
+          ['✅', 'Denní úkoly', 'Každý den 3 nové úkoly a diamanty za ně'],
+          ['🏆', 'Nový žebříček', 'Stupně vítězů a tvoje místo dole'],
+          ['🛒', 'Hezčí obchod', 'Jména hadů, třpyt a nové karty'],
+          ['📤', 'Sdílení', 'Pochlub se rekordem, odznakem nebo mýtickým doplňkem'],
+        ],
+      };
+      (() => {
+        const NEWS_SEEN_KEY = 'snake-news-seen';
+        const ver = document.querySelector('meta[name="snake-version"]')?.content || '';
+        const items = NEWS[ver];
+        let seen = null;
+        try { seen = localStorage.getItem(NEWS_SEEN_KEY); } catch {}
+        const markSeen = () => { try { localStorage.setItem(NEWS_SEEN_KEY, ver); } catch {} };
+        if (!items || seen === ver) return;
+        // nový hráč (ještě nemá jméno) novinky nepotřebuje
+        if (!playerName) { markSeen(); return; }
+        const pop = document.getElementById('newsPop');
+        document.getElementById('newsVer').textContent = `Verze ${ver}`;
+        document.getElementById('newsList').innerHTML = items.map(([ico, t, d], k) =>
+          `<div class="news-item" style="animation-delay:${0.15 + k * 0.06}s"><div class="news-ico">${ico}</div><div><div class="news-t">${t}</div><div class="news-d">${d}</div></div></div>`).join('');
+        document.getElementById('newsBtn').addEventListener('click', () => { pop.hidden = true; markSeen(); });
+        // ukázat, až je vidět hlavní menu (po intru a „Upravování“)
+        const tryShow = () => {
+          const introOn = document.getElementById('updateIntro')?.classList.contains('visible')
+            || document.getElementById('updateScreen')?.classList.contains('visible')
+            || document.body.classList.contains('tacos-intro-on');
+          if (!introOn && modeSelectOverlay.classList.contains('visible')) {
+            pop.hidden = false;
+            return;
+          }
+          setTimeout(tryShow, 800);
+        };
+        setTimeout(tryShow, 800);
+      })();
 
       // počítadlo písmen u jména (0 / 20)
       (() => {
