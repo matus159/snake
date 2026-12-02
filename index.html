@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.3">
+  <meta name="snake-version" content="2.0.4">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5235,7 +5235,8 @@
     #modeSelectOverlay { justify-content: stretch; align-items: stretch; padding: 0; overflow: hidden; }
     #modeSelectOverlay > .btn,
     #modeSelectOverlay > .mode-select-wrap { display: none !important; }
-    .cm { position: relative; flex: 1; display: grid; grid-template-columns: minmax(230px, 33%) 1fr; min-height: 0; width: 100%; }
+    .cm { position: relative; flex: 1; display: grid; grid-template-columns: minmax(290px, 36%) 1fr; min-height: 0; width: 100%; }
+    .cm-item { white-space: nowrap; }
     .cm-left {
       display: flex;
       flex-direction: column;
@@ -9677,7 +9678,7 @@
           { id: 'friends', icon: '👫', label: 'KAMARÁDI', btn: 'friendsBtn', go: 'Otevřít', title: 'Kamarádi',
             badge: () => ($('friendsBadge').hidden ? '' : $('friendsBadge').textContent || '!'),
             desc: () => 'Přidej si kamarády a porovnej se s nimi.' },
-          { id: 'advent', icon: '🎄', label: 'ADVENT', btn: 'adventBtn', go: 'Otevřít', title: 'Adventní kalendář',
+          { id: 'advent', icon: '🎄', label: 'ADVENTNÍ KALENDÁŘ', btn: 'adventBtn', go: 'Otevřít', title: 'Adventní kalendář',
             show: () => !$('adventBtn').hidden,
             badge: () => ($('adventDot').hidden ? '' : '!'),
             desc: () => 'Každý den jedno okénko s dárkem.' },
