@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.5">
+  <meta name="snake-version" content="2.0.6">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5407,6 +5407,7 @@
     .share-opt:hover { translate: 0 -2px; }
     .share-opt:active { translate: 0 3px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
     .share-opt[hidden] { display: none; }
+    .share-opt.sys { grid-column: 1 / -1; border-color: rgba(0, 217, 255, 0.7); background: rgba(0, 217, 255, 0.14); padding: 13px 8px; }
     .share-opt.gmail { border-color: rgba(234, 67, 53, 0.7); background: rgba(234, 67, 53, 0.14); }
     .share-opt.wa { border-color: rgba(37, 211, 102, 0.7); background: rgba(37, 211, 102, 0.12); }
     .share-msg { margin: 10px 0 0; min-height: 1em; font-size: 0.8rem; color: #00ff88 !important; }
@@ -5428,11 +5429,11 @@
       <h3>📤 Sdílet</h3>
       <p class="share-text" id="shareSheetText"></p>
       <div class="share-grid">
+        <button type="button" class="share-opt sys" data-share="more" id="shareSheetMore"><span>📤</span>Sdílet přes počítač / telefon</button>
         <button type="button" class="share-opt gmail" data-share="gmail"><span>📧</span>Gmail</button>
         <button type="button" class="share-opt wa" data-share="whatsapp"><span>💬</span>WhatsApp</button>
         <button type="button" class="share-opt" data-share="copy"><span>📋</span>Zkopírovat</button>
         <button type="button" class="share-opt" data-share="image"><span>🖼️</span>Stáhnout obrázek</button>
-        <button type="button" class="share-opt" data-share="more" id="shareSheetMore"><span>📱</span>Další aplikace</button>
       </div>
       <p class="share-msg" id="shareSheetMsg"></p>
     </div>
