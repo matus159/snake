@@ -42,4 +42,5 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy
+          # vždycky do hlavní hry (main), ať se nikdy omylem nenahraje na náhledovou adresu
+          command: pages deploy --branch=main
