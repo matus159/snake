@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.4">
+  <meta name="snake-version" content="2.0.5">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -5354,6 +5354,62 @@
       .cm-desc { font-size: 0.78rem; }
       .cm-go { padding: 0.55rem 1.8rem; font-size: 1rem; }
     }
+
+    /* ---------- Nabídka Sdílet (Gmail, WhatsApp, zkopírovat, obrázek, další) ---------- */
+    .share-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      box-sizing: border-box;
+      background: rgba(5, 5, 12, 0.7);
+      animation: newsFade 0.2s ease both;
+    }
+    .share-sheet[hidden] { display: none; }
+    .share-card {
+      position: relative;
+      width: min(420px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
+      box-sizing: border-box;
+      padding: 18px 20px 14px;
+      border-radius: 20px;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(255, 159, 28, 0.12), #14121e 45%);
+      border: 2px solid #ff9f1c;
+      box-shadow: 0 0 30px rgba(255, 159, 28, 0.25), 0 14px 34px rgba(0, 0, 0, 0.6);
+      animation: recordPop 0.35s cubic-bezier(.2, 1.4, .5, 1) both;
+    }
+    .share-card h3 { margin: 0 0 4px; color: #ffd700; font-size: 1.2rem; }
+    .share-text { margin: 0 0 12px; font-size: 0.78rem; color: #9aa0b4 !important; }
+    .share-x { position: absolute; top: 8px; right: 10px; background: none; border: none; color: #c9cde0; font-size: 18px; cursor: pointer; }
+    .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .share-opt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e8e8e8;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+      transition: translate 0.12s, box-shadow 0.12s;
+    }
+    .share-opt span { font-size: 1.3rem; }
+    .share-opt:hover { translate: 0 -2px; }
+    .share-opt:active { translate: 0 3px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+    .share-opt[hidden] { display: none; }
+    .share-opt.gmail { border-color: rgba(234, 67, 53, 0.7); background: rgba(234, 67, 53, 0.14); }
+    .share-opt.wa { border-color: rgba(37, 211, 102, 0.7); background: rgba(37, 211, 102, 0.12); }
+    .share-msg { margin: 10px 0 0; min-height: 1em; font-size: 0.8rem; color: #00ff88 !important; }
 </style>
 </head>
 <body>
@@ -5364,6 +5420,21 @@
       <p class="news-sub">Tohle přibylo od minule:</p>
       <div id="newsList"></div>
       <button type="button" class="btn news-btn" id="newsBtn">Super, jdu hrát! 🐍</button>
+    </div>
+  </div>
+  <div class="share-sheet" id="shareSheet" hidden>
+    <div class="share-card" role="dialog" aria-label="Sdílet">
+      <button type="button" class="share-x" aria-label="Zavřít">✕</button>
+      <h3>📤 Sdílet</h3>
+      <p class="share-text" id="shareSheetText"></p>
+      <div class="share-grid">
+        <button type="button" class="share-opt gmail" data-share="gmail"><span>📧</span>Gmail</button>
+        <button type="button" class="share-opt wa" data-share="whatsapp"><span>💬</span>WhatsApp</button>
+        <button type="button" class="share-opt" data-share="copy"><span>📋</span>Zkopírovat</button>
+        <button type="button" class="share-opt" data-share="image"><span>🖼️</span>Stáhnout obrázek</button>
+        <button type="button" class="share-opt" data-share="more" id="shareSheetMore"><span>📱</span>Další aplikace</button>
+      </div>
+      <p class="share-msg" id="shareSheetMsg"></p>
     </div>
   </div>
   <div class="update-intro" id="updateIntro" aria-hidden="true">
@@ -9612,39 +9683,72 @@
         });
       }
       // Sdílení: mobil – sdílení s obrázkem, počítač – zkopíruje text a stáhne obrázek.
-      async function shareAchievement({ msg, text, image }) {
-        const url = 'https://snake-adamini.pages.dev/';
+      // Sdílení: otevře se nabídka – Gmail, WhatsApp, zkopírovat, stáhnout obrázek a (na mobilu) další aplikace.
+      let shareSheetData = null;
+      function shareAchievement({ msg, text, image }) {
+        shareSheetData = { msg, text, image };
         const nav = topWin.navigator;
-        try {
-          const blob = await image();
-          const file = blob && new File([blob], 'had-rekord.png', { type: 'image/png' });
-          if (file && nav.canShare && nav.canShare({ files: [file] })) {
-            await nav.share({ files: [file], text: `${text} ${url}` });
-            return;
-          }
-          if (nav.share) {
-            await nav.share({ title: 'Had – sbírej kostky', text, url });
-            return;
-          }
-        } catch (e) {
-          if (e && e.name === 'AbortError') return; // hráč sdílení zavřel
-        }
-        // počítač bez sdílení: zkopírovat text a stáhnout obrázek
-        try {
-          await navigator.clipboard.writeText(`${text} ${url}`);
-          msg.textContent = '✅ Zkopírováno – vlož to kamarádovi do zprávy.';
-        } catch {
-          msg.textContent = `${text} ${url}`;
-        }
-        try {
-          const blob = await image();
+        document.getElementById('shareSheetMore').hidden = !nav.share;
+        document.getElementById('shareSheetMsg').textContent = '';
+        document.getElementById('shareSheetText').textContent = text;
+        document.getElementById('shareSheet').hidden = false;
+      }
+      (() => {
+        const SHARE_URL = 'https://snake-adamini.pages.dev/';
+        const sheet = document.getElementById('shareSheet');
+        const say = (t) => {
+          document.getElementById('shareSheetMsg').textContent = t;
+          if (shareSheetData?.msg) shareSheetData.msg.textContent = t;
+        };
+        const close = () => { sheet.hidden = true; };
+        const openLink = (href) => {
+          const w = topWin.open(href, '_blank');
+          if (w) w.opener = null;
+          else topWin.location.href = href;
+        };
+        const download = async () => {
+          const blob = await shareSheetData.image();
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = 'had-rekord.png';
+          a.download = 'had.png';
           a.click();
           setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        } catch {}
-      }
+        };
+        sheet.addEventListener('click', async (e) => {
+          if (e.target === sheet || e.target.closest('.share-x')) { close(); return; }
+          const b = e.target.closest('[data-share]');
+          if (!b || !shareSheetData) return;
+          const { text } = shareSheetData;
+          const full = `${text} ${SHARE_URL}`;
+          const kind = b.dataset.share;
+          if (kind === 'gmail') {
+            openLink(`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent('Had – sbírej kostky 🐍')}&body=${encodeURIComponent(`${full}\n\nZahraj si taky: ${SHARE_URL}`)}`);
+            say('📧 Otevřel se Gmail – napiš adresu kamaráda a pošli.');
+          } else if (kind === 'whatsapp') {
+            openLink(`https://wa.me/?text=${encodeURIComponent(full)}`);
+          } else if (kind === 'copy') {
+            try {
+              await navigator.clipboard.writeText(full);
+              say('✅ Zkopírováno – vlož to kamarádovi do zprávy.');
+            } catch {
+              say(full);
+            }
+          } else if (kind === 'image') {
+            try { await download(); say('🖼️ Obrázek se stáhl.'); } catch { say('Obrázek se nepovedlo stáhnout.'); }
+          } else if (kind === 'more') {
+            const nav = topWin.navigator;
+            try {
+              const blob = await shareSheetData.image();
+              const file = blob && new File([blob], 'had.png', { type: 'image/png' });
+              if (file && nav.canShare && nav.canShare({ files: [file] })) await nav.share({ files: [file], text: full });
+              else await nav.share({ title: 'Had – sbírej kostky', text, url: SHARE_URL });
+              close();
+            } catch (err) {
+              if (!err || err.name !== 'AbortError') say('Sdílení se nepovedlo – zkus Gmail nebo Zkopírovat.');
+            }
+          }
+        });
+      })();
       document.getElementById('recordShareBtn').addEventListener('click', shareRecord);
 
       // ---------- Hlavní menu jako v konzolových hrách: seznam vlevo, náhled vpravo ----------
