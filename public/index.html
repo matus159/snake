@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="1.99.97">
+  <meta name="snake-version" content="1.99.98">
   <title>Had – sbírej kostky</title>
   <!-- Ikona hry: hlava duhového hada (soubory v public/) -->
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -8761,7 +8761,6 @@
           const sp = 70 + Math.random() * 110;
           eatParticles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t0: now, life: 450 + Math.random() * 250, size: 3.5 + Math.random() * 3.5, color });
         }
-        if (points > 0) eatPopups.push({ x: cx, y: cy - 6, t0: now, text: `+${points}`, color });
         if (eatParticles.length > 200) eatParticles.splice(0, eatParticles.length - 200);
       }
       function drawEatEffects() {
