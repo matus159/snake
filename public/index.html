@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.9">
+  <meta name="snake-version" content="2.0.10">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -5671,6 +5671,33 @@
     #modeSelectOverlay { justify-content: stretch; align-items: stretch; padding: 0; overflow: hidden; }
     #modeSelectOverlay > .btn,
     #modeSelectOverlay > .mode-select-wrap { display: none !important; }
+    /* Zimní ozdoby v menu (1. 12. – 6. 1.): řetěz světýlek nahoře a sníh, který zespodu roste */
+    .xmas-deco { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+    #modeSelectOverlay .cm-top { position: relative; z-index: 4; }
+    .xmas-deco[hidden] { display: none; }
+    .xmas-wire { position: absolute; left: 0; top: 0; width: 100%; height: 34px; }
+    .xmas-bulb {
+      position: absolute; width: 10px; height: 15px; margin-left: -5px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      background: var(--c); box-shadow: 0 0 6px 2px var(--c), 0 0 16px 4px var(--c);
+      animation: xmasBlink 1.6s ease-in-out infinite; animation-delay: var(--d);
+    }
+    .xmas-bulb::before {
+      content: ''; position: absolute; left: 2px; top: -4px; width: 6px; height: 5px;
+      border-radius: 2px; background: #3c4a3a;
+    }
+    @keyframes xmasBlink { 0%, 100% { opacity: 1; filter: brightness(1.15); } 50% { opacity: 0.35; filter: brightness(0.7); box-shadow: none; } }
+    .xmas-snow {
+      position: absolute; left: 0; bottom: 0; width: 100%; height: 46px;
+      transform-origin: bottom; transform: scaleY(0.15);
+      animation: xmasSnowGrow 40s ease-out forwards;
+      filter: drop-shadow(0 -2px 6px rgba(190, 230, 255, 0.35));
+    }
+    @keyframes xmasSnowGrow { to { transform: scaleY(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .xmas-bulb { animation: none; }
+      .xmas-snow { animation: none; transform: none; }
+    }
     .cm { position: relative; flex: 1; display: grid; grid-template-columns: minmax(290px, 36%) 1fr; min-height: 0; width: 100%; }
     .cm-item { white-space: nowrap; }
     .cm-left {
@@ -5990,6 +6017,10 @@
       <div class="tacos-countdown" id="tacosCountdown" role="status"></div>
       <div id="modeSelectOverlay" class="overlay visible">
         <canvas class="menu-bg" id="menuBg" aria-hidden="true"></canvas>
+        <div class="xmas-deco" id="xmasDeco" aria-hidden="true" hidden>
+          <svg class="xmas-wire" id="xmasWire" preserveAspectRatio="none"></svg>
+          <svg class="xmas-snow" viewBox="0 0 1000 46" preserveAspectRatio="none"><path fill="#eef7ff" d="M0 46V26C40 14 70 30 110 22S180 6 230 18 320 34 370 20 450 4 510 16 600 34 660 22 740 6 800 18 890 32 940 18 980 14 1000 20V46Z"/><path fill="#d3e9fb" d="M0 46V36C60 28 110 40 170 34S280 26 340 36 450 42 520 34 640 28 700 38 820 42 880 34 960 30 1000 36V46Z"/></svg>
+        </div>
         <div class="cm" id="consoleMenu">
           <div class="cm-left">
             <div class="cm-logo">HAD</div>
@@ -13725,6 +13756,47 @@
         return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', month: '2-digit', day: '2-digit' })
           .format(now).split('-').map(Number);
       }
+
+      // Zimní ozdoby v menu: 1. 12. – 6. 1. (český čas). Světýlka visí v obloučcích přes celou šířku.
+      (() => {
+        const deco = document.getElementById('xmasDeco');
+        const wire = document.getElementById('xmasWire');
+        if (!deco || !wire) return;
+        const [m, d] = pragueMonthDay();
+        if (!((m === 12) || (m === 1 && d <= 6))) return;
+        deco.hidden = false;
+        const COLORS = ['#ff4d5e', '#ffd23f', '#3ddc84', '#3fa9ff', '#ff7ae0', '#ff9f1c'];
+        function build() {
+          const w = deco.clientWidth || window.innerWidth;
+          const loops = Math.max(3, Math.round(w / 170));
+          const lw = w / loops;
+          let path = 'M0 4';
+          for (let i = 0; i < loops; i++) path += ` Q${(i + 0.5) * lw} 30 ${(i + 1) * lw} 4`;
+          wire.setAttribute('viewBox', `0 0 ${w} 34`);
+          wire.innerHTML = `<path d="${path}" fill="none" stroke="#2f3b2e" stroke-width="2"/>`;
+          deco.querySelectorAll('.xmas-bulb').forEach((b) => b.remove());
+          const per = 4;
+          let k = 0;
+          for (let i = 0; i < loops; i++) {
+            for (let j = 1; j <= per; j++) {
+              const t = j / (per + 1);
+              const x = (i + t) * lw;
+              const y = 4 * (1 - t) * (1 - t) + 2 * (1 - t) * t * 30 + 4 * t * t;
+              const b = document.createElement('span');
+              b.className = 'xmas-bulb';
+              b.style.left = x + 'px';
+              b.style.top = (y + 2) + 'px';
+              b.style.setProperty('--c', COLORS[k % COLORS.length]);
+              b.style.setProperty('--d', ((k * 0.37) % 1.6).toFixed(2) + 's');
+              deco.appendChild(b);
+              k++;
+            }
+          }
+        }
+        build();
+        let rt;
+        window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+      })();
 
       // které okénko patří k dnešnímu dni (0 = žádné / ještě ne, 25+ = už po kalendáři)
       function adventDayIndex() {
