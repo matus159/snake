@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.13">
+  <meta name="snake-version" content="2.0.14">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -12047,27 +12047,29 @@
 
       // Tip na obrazovce „Upravování“ – pokaždé jiný
       const UPDATE_TIPS = [
-        ['Za 5 bodů dostaneš 1 💎.', 'For 5 points you get 1 💎.'],
-        ['Lepší had = víc bodů za každou kostku.', 'Better snake = more points for every cube.'],
-        ['Každý den v 5:00 jsou nové denní úkoly ✅.', 'New daily quests ✅ every day at 5:00.'],
-        ['Tacos event je ve všední dny 16:00–16:15 a o víkendu celý den 🌮.', 'The tacos event is on weekdays 16:00–16:15 and all day at weekends 🌮.'],
-        ['Zlaté kostky s tacem dávají diamanty navíc.', 'Golden taco cubes give extra diamonds.'],
-        ['Zombie mód je v pondělí, úterý a pátek 🧟.', 'Zombie mode is on Monday, Tuesday and Friday 🧟.'],
-        ['Přes Přenos hraješ na jiném zařízení se stejnými 💎 a hady.', 'With Transfer you play on another device with the same 💎 and snakes.'],
-        ['Přidej si kamarády a porovnej se s nimi 👫.', 'Add friends and compare yourself with them 👫.'],
-        ['V adventním kalendáři je každý den dárek 🎄.', 'There is a gift in the advent calendar every day 🎄.'],
-        ['Kolo štěstí a vajíčko můžou dát vzácného hada.', 'The wheel of fortune and the egg can give you a rare snake.'],
-        ['Mezerníkem rychle začneš novou hru.', 'Press space to quickly start a new game.'],
-        ['Esc hru pozastaví.', 'Esc pauses the game.'],
-        ['V menu je schované tajemství 🤫.', 'There is a secret hidden in the menu 🤫.'],
-        ['Mýtický a legendární doplněk můžeš sdílet s kamarády.', 'You can share mythic and legendary items with friends.'],
+        // [druh, česky, anglicky] – druh: 'tip' = rada do hry, 'fakt' = zajímavost
+        ['fakt', 'Hadi nemají víčka – spí s otevřenýma očima 👀.', 'Snakes have no eyelids – they sleep with their eyes open 👀.'],
+        ['fakt', 'Hadi čichají jazykem. Proto ho pořád vyplazují 👅.', 'Snakes smell with their tongue. That’s why they keep sticking it out 👅.'],
+        ['fakt', 'Krajta mřížkovaná může být dlouhá přes 6 metrů – delší než auto 🚗.', 'A reticulated python can be over 6 metres long – longer than a car 🚗.'],
+        ['fakt', 'Had umí spolknout zvíře větší, než je jeho hlava.', 'A snake can swallow an animal bigger than its head.'],
+        ['fakt', 'V Irsku, na Islandu a na Novém Zélandu nežijí žádní divocí hadi.', 'There are no wild snakes in Ireland, Iceland or New Zealand.'],
+        ['fakt', 'Hadi nemají vnější uši – „slyší“ chvění země celým tělem.', 'Snakes have no outer ears – they “hear” ground vibrations with their whole body.'],
+        ['fakt', 'Hadi svlékají kůži, často celou v jednom kuse 🧦.', 'Snakes shed their skin, often all in one piece 🧦.'],
+        ['fakt', 'Kobra královská je nejdelší jedovatý had – až 5 metrů.', 'The king cobra is the longest venomous snake – up to 5 metres.'],
+        ['fakt', 'Některé krajty vydrží bez jídla skoro rok.', 'Some pythons can go almost a year without food.'],
+        ['fakt', 'První hra s hadem se jmenovala Blockade a vyšla v roce 1976 🕹️.', 'The first snake game was called Blockade and came out in 1976 🕹️.'],
+        ['fakt', 'V roce 1997 se hra Had objevila na mobilech Nokia a hrály ji miliony lidí 📱.', 'In 1997 Snake appeared on Nokia phones and millions of people played it 📱.'],
+        ['tip', 'Duhový had dá za každou kostku 10 bodů = 2 💎 za jedinou kostku!', 'The rainbow snake gives 10 points per cube = 2 💎 for a single cube!'],
+        ['tip', 'V menu je schované tajemství 🤫 Zkus šipky…', 'There is a secret hidden in the menu 🤫 Try the arrows…'],
+        ['tip', 'Zlaté kostky s tacem 🌮 dávají diamanty navíc – hlídej si tacos event!', 'Golden taco cubes 🌮 give extra diamonds – watch out for the tacos event!'],
       ];
       function showUpdateTip() {
         const el = document.getElementById('updateTip');
         if (!el) return;
         const en = window.snakeLang && window.snakeLang() === 'en';
         const t = UPDATE_TIPS[Math.floor(Math.random() * UPDATE_TIPS.length)];
-        el.innerHTML = `💡 <b>Tip:</b> ${en ? t[1] : t[0]}`;
+        const label = t[0] === 'tip' ? '💡 <b>Tip:</b>' : (en ? '🐍 <b>Did you know?</b>' : '🐍 <b>Víš, že…</b>');
+        el.innerHTML = `${label} ${en ? t[2] : t[1]}`;
       }
 
       async function checkForUpdate() {
