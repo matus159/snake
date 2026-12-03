@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.11">
+  <meta name="snake-version" content="2.0.12">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -163,6 +163,7 @@
       'Nejdřív si vyber jméno': 'Choose a name first', 'Nejdřív si vyber jméno.': 'Choose a name first.',
       // různé
       'Vyhozen ze hry': 'Kicked from the game', 'Vyhozen na — minut': 'Kicked for — minutes', 'Důvod: —': 'Reason: —', 'Zbývá: —': 'Remaining: —',
+      '🐍 Našel jsi tajemství! 😎': '🐍 You found the secret! 😎',
       'Au! Nenaraž do zdi ani do sebe. Zatoč a hraj dál.': 'Ouch! Don’t hit the wall or yourself. Turn and keep playing.',
       'Hýbej joystickem nebo přejeď prstem': 'Move the joystick or swipe', 'Ovládání': 'Controls',
       '🎉 Co je nového': '🎉 What’s new', 'Tohle přibylo od minule:': 'This is new since last time:', 'Super, jdu hrát! 🐍': 'Great, let’s play! 🐍',
@@ -5703,6 +5704,18 @@
       .xmas-bulb { animation: none; }
       .xmas-snow { animation: none; transform: none; }
     }
+    /* Tajemství v menu (↑↑↓↓←→←→ B A nebo 7× klepnout na logo) */
+    .secret-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9000; pointer-events: none; }
+    .secret-msg {
+      position: fixed; left: 50%; top: 18%; z-index: 9001; pointer-events: none;
+      transform: translate(-50%, 0) scale(0.4); opacity: 0;
+      padding: 14px 26px; border-radius: 18px; font-weight: 900; font-size: 1.5rem; color: #fff; white-space: nowrap;
+      background: linear-gradient(90deg, #ff4d5e, #ffd23f, #3ddc84, #3fa9ff, #b46bff);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.35s cubic-bezier(.2, 1.6, .4, 1), opacity 0.3s;
+    }
+    .secret-msg.on { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    @media (max-width: 600px) { .secret-msg { font-size: 1.1rem; } }
     .cm { position: relative; flex: 1; display: grid; grid-template-columns: minmax(290px, 36%) 1fr; min-height: 0; width: 100%; }
     .cm-item { white-space: nowrap; }
     .cm-left {
@@ -10375,6 +10388,109 @@
           .observe(overlay, { attributes: true, attributeFilter: ['class'] });
         setInterval(() => { if (overlay.classList.contains('visible')) render(); }, 3000);
         render();
+      })();
+
+      // ---------- Tajemství v menu: ↑ ↑ ↓ ↓ ← → ← → B A (nebo 7× rychle klepnout na logo HAD) ----------
+      (() => {
+        const overlay = document.getElementById('modeSelectOverlay');
+        const CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        let pos = 0;
+        let playing = false;
+        document.addEventListener('keydown', (e) => {
+          if (!overlay.classList.contains('visible') || running) { pos = 0; return; }
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+          const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+          if (k === CODE[pos]) pos++;
+          else pos = k === CODE[0] ? 1 : 0;
+          if (pos === CODE.length) { pos = 0; play(); }
+        });
+        const logo = overlay.querySelector('.cm-logo');
+        let taps = [];
+        logo?.addEventListener('click', () => {
+          const now = Date.now();
+          taps = taps.filter((t) => now - t < 3000);
+          taps.push(now);
+          if (taps.length >= 7) { taps = []; play(); }
+        });
+
+        function play() {
+          if (playing) return;
+          playing = true;
+          const cv = document.createElement('canvas');
+          cv.className = 'secret-fx';
+          document.body.appendChild(cv);
+          const msg = document.createElement('div');
+          msg.className = 'secret-msg';
+          msg.textContent = '🐍 Našel jsi tajemství! 😎';
+          document.body.appendChild(msg);
+          requestAnimationFrame(() => msg.classList.add('on'));
+          const dpr = window.devicePixelRatio || 1;
+          const W = window.innerWidth, H = window.innerHeight;
+          cv.width = W * dpr; cv.height = H * dpr;
+          const ctx = cv.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const cell = Math.max(18, Math.min(40, Math.round(H / 15)));
+          const LEN = 16;
+          const DUR = 4200;
+          const confetti = [];
+          const CC = ['#ff4d5e', '#ffd23f', '#3ddc84', '#3fa9ff', '#ff7ae0', '#ff9f1c', '#fff'];
+          for (let i = 0; i < 140; i++) {
+            confetti.push({ x: W / 2, y: H * 0.25, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 3,
+              r: Math.random() * 6, s: 5 + Math.random() * 6, c: CC[i % CC.length], spin: (Math.random() - 0.5) * 0.4 });
+          }
+          try { playChramst(); } catch {}
+          const t0 = performance.now();
+          function frame(now) {
+            const t = now - t0;
+            ctx.clearRect(0, 0, W, H);
+            // velký duhový had se slunečními brýlemi jede přes obrazovku ve vlnách
+            const headX = -cell * 2 + (W + cell * (LEN + 4)) * Math.min(1, t / DUR);
+            const midY = H * 0.55;
+            for (let i = LEN - 1; i >= 0; i--) {
+              const x = headX - i * cell * 0.9;
+              const y = midY + Math.sin((x / W) * Math.PI * 4 - t / 260) * H * 0.1;
+              ctx.fillStyle = `hsl(${(i * 22 + t / 6) % 360} 90% 58%)`;
+              ctx.shadowColor = ctx.fillStyle;
+              ctx.shadowBlur = 14;
+              const sz = i === 0 ? cell * 1.15 : cell;
+              ctx.beginPath();
+              ctx.roundRect(x - sz / 2, y - sz / 2, sz, sz, sz * 0.22);
+              ctx.fill();
+              if (i === 0) {
+                ctx.shadowBlur = 0;
+                // brýle
+                ctx.fillStyle = '#111';
+                ctx.fillRect(x - sz * 0.42, y - sz * 0.22, sz * 0.36, sz * 0.22);
+                ctx.fillRect(x + sz * 0.06, y - sz * 0.22, sz * 0.36, sz * 0.22);
+                ctx.fillRect(x - sz * 0.08, y - sz * 0.18, sz * 0.16, sz * 0.06);
+                ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                ctx.fillRect(x - sz * 0.36, y - sz * 0.19, sz * 0.08, sz * 0.05);
+                ctx.fillRect(x + sz * 0.12, y - sz * 0.19, sz * 0.08, sz * 0.05);
+                // vyplazený jazyk
+                if (Math.floor(t / 300) % 2 === 0) {
+                  ctx.fillStyle = '#ff3355';
+                  ctx.fillRect(x + sz / 2, y + sz * 0.08, sz * 0.32, sz * 0.1);
+                  ctx.fillRect(x + sz / 2 + sz * 0.26, y + sz * 0.0, sz * 0.1, sz * 0.1);
+                  ctx.fillRect(x + sz / 2 + sz * 0.26, y + sz * 0.18, sz * 0.1, sz * 0.1);
+                }
+              }
+            }
+            ctx.shadowBlur = 0;
+            confetti.forEach((c) => {
+              c.vy += 0.35; c.vx *= 0.99; c.x += c.vx; c.y += c.vy; c.r += c.spin;
+              ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.r);
+              ctx.fillStyle = c.c; ctx.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2);
+              ctx.restore();
+            });
+            if (t < DUR + 300) requestAnimationFrame(frame);
+            else {
+              cv.remove();
+              msg.classList.remove('on');
+              setTimeout(() => { msg.remove(); playing = false; }, 400);
+            }
+          }
+          requestAnimationFrame(frame);
+        }
       })();
 
       // ---------- Okénko „Co je nového“: jednou po nové verzi (jen hráčům, kteří už hráli) ----------
