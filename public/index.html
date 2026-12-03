@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.14">
+  <meta name="snake-version" content="2.0.15">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -12047,18 +12047,16 @@
 
       // Tip na obrazovce „Upravování“ – pokaždé jiný
       const UPDATE_TIPS = [
-        // [druh, česky, anglicky] – druh: 'tip' = rada do hry, 'fakt' = zajímavost
-        ['fakt', 'Hadi nemají víčka – spí s otevřenýma očima 👀.', 'Snakes have no eyelids – they sleep with their eyes open 👀.'],
-        ['fakt', 'Hadi čichají jazykem. Proto ho pořád vyplazují 👅.', 'Snakes smell with their tongue. That’s why they keep sticking it out 👅.'],
-        ['fakt', 'Krajta mřížkovaná může být dlouhá přes 6 metrů – delší než auto 🚗.', 'A reticulated python can be over 6 metres long – longer than a car 🚗.'],
-        ['fakt', 'Had umí spolknout zvíře větší, než je jeho hlava.', 'A snake can swallow an animal bigger than its head.'],
-        ['fakt', 'V Irsku, na Islandu a na Novém Zélandu nežijí žádní divocí hadi.', 'There are no wild snakes in Ireland, Iceland or New Zealand.'],
-        ['fakt', 'Hadi nemají vnější uši – „slyší“ chvění země celým tělem.', 'Snakes have no outer ears – they “hear” ground vibrations with their whole body.'],
-        ['fakt', 'Hadi svlékají kůži, často celou v jednom kuse 🧦.', 'Snakes shed their skin, often all in one piece 🧦.'],
-        ['fakt', 'Kobra královská je nejdelší jedovatý had – až 5 metrů.', 'The king cobra is the longest venomous snake – up to 5 metres.'],
-        ['fakt', 'Některé krajty vydrží bez jídla skoro rok.', 'Some pythons can go almost a year without food.'],
-        ['fakt', 'První hra s hadem se jmenovala Blockade a vyšla v roce 1976 🕹️.', 'The first snake game was called Blockade and came out in 1976 🕹️.'],
-        ['fakt', 'V roce 1997 se hra Had objevila na mobilech Nokia a hrály ji miliony lidí 📱.', 'In 1997 Snake appeared on Nokia phones and millions of people played it 📱.'],
+        // [druh, česky, anglicky] – druh: 'tip' = rada do hry, 'fakt' = zajímavost o hře
+        ['fakt', 'Ve hře je 73 doplňků – ale jen 7 z nich je mýtických ✨.', 'There are 73 items in the game – but only 7 of them are mythic ✨.'],
+        ['fakt', 'Krále 👑 najdeš jen ve 3 vajíčkách ze 100.', 'You find the King 👑 in only 3 eggs out of 100.'],
+        ['fakt', 'Duhový had je ve vajíčku jen v 1 z 10 případů 🌈.', 'The rainbow snake is in only 1 egg out of 10 🌈.'],
+        ['fakt', 'Na kole štěstí je políčko, které ti dá všechny hady najednou 🎡.', 'The wheel of fortune has a slot that gives you all the snakes at once 🎡.'],
+        ['fakt', 'Hra Had vznikla 2. listopadu 2026 a od té doby dostala přes 300 vylepšení 🛠️.', 'Snake was created on 2 November 2026 and has had over 300 improvements since 🛠️.'],
+        ['fakt', 'Duhový anděl a Čert existují jen 3 dny v roce – kolem Mikuláše 😇😈.', 'The Rainbow angel and the Devil exist only 3 days a year – around St. Nicholas Day 😇😈.'],
+        ['fakt', 'O Vánocích (24.–26. 12.) dá vánoční had za každou kostku 3 💎 🎄.', 'At Christmas (24–26 Dec) the Christmas snake gives 3 💎 for every cube 🎄.'],
+        ['fakt', 'Denních úkolů je 21 druhů – každý den dostaneš jiné 3 ✅.', 'There are 21 kinds of daily quests – every day you get a different 3 ✅.'],
+        ['fakt', 'Hra umí česky i anglicky – jazyk změníš v menu 🌐.', 'The game speaks Czech and English – change the language in the menu 🌐.'],
         ['tip', 'Duhový had dá za každou kostku 10 bodů = 2 💎 za jedinou kostku!', 'The rainbow snake gives 10 points per cube = 2 💎 for a single cube!'],
         ['tip', 'V menu je schované tajemství 🤫 Zkus šipky…', 'There is a secret hidden in the menu 🤫 Try the arrows…'],
         ['tip', 'Zlaté kostky s tacem 🌮 dávají diamanty navíc – hlídej si tacos event!', 'Golden taco cubes 🌮 give extra diamonds – watch out for the tacos event!'],
