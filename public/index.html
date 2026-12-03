@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.15">
+  <meta name="snake-version" content="2.0.16">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -12066,7 +12066,7 @@
         if (!el) return;
         const en = window.snakeLang && window.snakeLang() === 'en';
         const t = UPDATE_TIPS[Math.floor(Math.random() * UPDATE_TIPS.length)];
-        const label = t[0] === 'tip' ? '💡 <b>Tip:</b>' : (en ? '🐍 <b>Did you know?</b>' : '🐍 <b>Víš, že…</b>');
+        const label = '💡 <b>Tip:</b>';
         el.innerHTML = `${label} ${en ? t[2] : t[1]}`;
       }
 
