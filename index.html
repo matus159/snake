@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.16">
+  <meta name="snake-version" content="2.0.17">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -13,7 +13,8 @@
     (function () {
       var LANG_KEY = 'snake-lang';
       var lang = 'cs';
-      try { lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'cs'; } catch (e) {}
+      try { lang = localStorage.getItem(LANG_KEY); } catch (e) {}
+      if (lang !== 'en' && lang !== 'sk') lang = 'cs';
     // Přesné texty (čeština → angličtina)
     var EN = {
       'Had – sbírej kostky': 'Snake – collect cubes',
@@ -316,20 +317,626 @@
       '1) Hra běží na <strong>Cloudflare</strong><br>2) Kamarád otevře <strong>stejnou adresu</strong> v prohlížeči<br>3) Každý zadá jiné jméno → <strong>Začít hru</strong> (jde i sám pro test)': '1) The game runs on <strong>Cloudflare</strong><br>2) Your friend opens <strong>the same address</strong> in a browser<br>3) Everyone enters a different name → <strong>Start game</strong> (works alone for testing too)',
     };
 
-      var EN_NAMES = ["Čarodějnický klobouk", "Absolventská čepice", "Kouzelnický klobouk", "Ohňostrojová stopa", "Diamantová koruna", "Věneček z kytiček", "Kovbojský klobouk", "Maska superhrdiny", "Diamantová maska", "Diamantová stopa", "Hvězdný medailon", "Galaktická stopa", "Bublinková stopa", "Prskavková stopa", "Adventní věneček", "Kulich s bambulí", "Červené tvářičky", "Kytičková stopa", "Konfetová stopa", "Bonbonová stopa", "Královské jméno", "Andělská křídla", "Vyplazený jazyk", "Srdíčková stopa", "Plamenná koruna", "Hrdinský plášť", "Třpytivé jméno", "Koruna vesmíru", "Blesková stopa", "Pirátský šátek", "Jednorožčí roh", "Santova čepice", "Lyžařské brýle", "Sněhová stopa", "Hvězdná stopa", "Neonové brýle", "Listová stopa", "Lovec zombíků", "Párty čepička", "Fialové jméno", "Zlatá koruna", "Ohnivé jméno", "Knír a brýle", "Duhová stopa", "Růžové jméno", "Zelené jméno", "Duhový plášť", "Duhový anděl", "Ohnivá stopa", "Laserové oči", "Klaunský nos", "Ledové jméno", "Duhové jméno", "Kostkožrout", "Modré jméno", "Zlatý řetěz", "Dračí helma", "Módní ikona", "Kamarádíček", "Zlaté jméno", "Zaječí uši", "Robotí oči", "Duhový had", "Čertí rohy", "Zářící had", "Vylepšovač", "Rekordman", "Adventník", "Sluchátka", "Melounový", "Černý had", "Kšiltovka", "Svatozář", "Talisman", "Zvoneček", "Sběratel", "Číslo 1", "Kravata", "Červený", "Výchozí", "Vánoční", "Nováček", "Mýtický", "Medaile", "Monokl", "Rouška", "Duhový", "Růžový", "Korále", "Ohnivý", "Zářící", "Vítěz", "Mašle", "Černý", "Boháč", "Brýle", "Modrý", "Stuha", "Žlutý", "Helma", "Bílý", "Šála", "Král", "Hráč", "Čert"].filter(function (n) { return EN.hasOwnProperty(n); });
+    // ---------- Slovenčina (čeština → slovenčina) ----------
+    var SK = {
+      "Had – sbírej kostky": "Had – zbieraj kocky",
+      "Šipky nebo WASD": "Šípky alebo WASD",
+      "· sbírej kostky, narůstáš · neudeř se do sebe ani do okraje": "· zbieraj kocky, rastieš · nenaraz do seba ani do okraja",
+      "HAD": "HAD",
+      "HRÁT": "HRAŤ",
+      "VÍCE HRÁČŮ": "VIAC HRÁČOV",
+      "ZOMBIE": "ZOMBIE",
+      "ÚKOLY": "ÚLOHY",
+      "OBCHOD": "OBCHOD",
+      "ŽEBŘÍČEK": "REBRÍČEK",
+      "KAMARÁDI": "KAMARÁTI",
+      "ADVENTNÍ KALENDÁŘ": "ADVENTNÝ KALENDÁR",
+      "PŘENOS": "PRENOS",
+      "JAZYK": "JAZYK",
+      "▶ JEĎ!": "▶ ŠTART!",
+      "▶ DO LOBBY": "▶ DO LOBBY",
+      "Otevřít": "Otvoriť",
+      "🔒 Dnes zavřeno": "🔒 Dnes zatvorené",
+      "šipky ↑ ↓ vybírají · Enter potvrdí": "šípky ↑ ↓ vyberajú · Enter potvrdí",
+      "Hra pro jednoho": "Hra pre jedného",
+      "Hra pro jednoho hráče": "Hra pre jedného hráča",
+      "Hra pro více hráčů": "Hra pre viac hráčov",
+      "Zombie mód": "Zombie mód",
+      "Denní úkoly": "Denné úlohy",
+      "✅ Denní úkoly": "✅ Denné úlohy",
+      "Obchod": "Obchod",
+      "🛒 Obchod": "🛒 Obchod",
+      "Žebříček": "Rebríček",
+      "🏆 Žebříček": "🏆 Rebríček",
+      "Kamarádi": "Kamaráti",
+      "Adventní kalendář": "Adventný kalendár",
+      "🎄 Adventní kalendář": "🎄 Adventný kalendár",
+      "🎄 Adventní kalendář 🎄": "🎄 Adventný kalendár 🎄",
+      "Přenos": "Prenos",
+      "Jazyk": "Jazyk",
+      "Hraj online s kamarády – kdo bude mít nejdelšího hada?": "Hraj online s kamarátmi – kto bude mať najdlhšieho hada?",
+      "Sbírej kostky a utíkej před zombíky. Za každého zabitého jsou diamanty!": "Zbieraj kocky a utekaj pred zombíkmi. Za každého zabitého sú diamanty!",
+      "🔒 Jen v pondělí, úterý a pátek.": "🔒 Len v pondelok, utorok a piatok.",
+      "🔒 Jen v pondělí, úterý a pátek": "🔒 Len v pondelok, utorok a piatok",
+      "Každý den 3 nové úkoly a diamanty za ně.": "Každý deň 3 nové úlohy a diamanty za ne.",
+      "Každý den 3 nové úkoly a diamanty za ně": "Každý deň 3 nové úlohy a diamanty za ne",
+      "Kdo má nejvíc diamantů? Najdi se na stupních vítězů.": "Kto má najviac diamantov? Nájdi sa na stupňoch víťazov.",
+      "Přidej si kamarády a porovnej se s nimi.": "Pridaj si kamarátov a porovnaj sa s nimi.",
+      "Každý den jedno okénko s dárkem.": "Každý deň jedno okienko s darčekom.",
+      "Hraj na jiném zařízení se stejnými diamanty a hady.": "Hraj na inom zariadení s rovnakými diamantmi a hadmi.",
+      "Vyber jazyk hry.": "Vyber jazyk hry.",
+      "Hráč:": "Hráč:",
+      "Hráč": "Hráč",
+      "Změnit jméno": "Zmeniť meno",
+      "Profil": "Profil",
+      "Diamanty:": "Diamanty:",
+      "Diamanty": "Diamanty",
+      "diamanty": "diamantov",
+      "diamantů": "diamantov",
+      "bodů": "bodov",
+      "bodů!": "bodov!",
+      "Zvuk": "Zvuk",
+      "Vypnout zvuk": "Vypnúť zvuk",
+      "Zpět": "Späť",
+      "Zavřít": "Zavrieť",
+      "Ne": "Nie",
+      "Teď ne": "Teraz nie",
+      "Nic": "Nič",
+      "Načítám…": "Načítavam…",
+      "Načítám hráče…": "Načítavam hráčov…",
+      "Nejde načíst": "Nedá sa načítať",
+      "Nejde načíst, zkus to za chvíli.": "Nedá sa načítať, skús to o chvíľu.",
+      "Zadej jméno": "Zadaj meno",
+      "Tvé jméno": "Tvoje meno",
+      "Pokračovat ➜": "Pokračovať ➜",
+      "Pokračovat": "Pokračovať",
+      "Tohle jméno uvidí ostatní hráči v žebříčku i ve hře.": "Toto meno uvidia ostatní hráči v rebríčku aj v hre.",
+      "Zadat přenosový kód": "Zadať prenosový kód",
+      "Připraven?": "Pripravený?",
+      "Začít hru": "Začať hru",
+      "Stiskni mezerník nebo klikni na tlačítko": "Stlač medzerník alebo klikni na tlačidlo",
+      "Klepni na tlačítko": "Ťukni na tlačidlo",
+      "Pauza": "Pauza",
+      "Ukončit hru": "Ukončiť hru",
+      "Vrátit do hlavní nabídky": "Vrátiť do hlavnej ponuky",
+      "Konec hry": "Koniec hry",
+      "Hrát znovu": "Hrať znova",
+      "Hlavní nabídka": "Hlavná ponuka",
+      "Hrát": "Hrať",
+      "🎉 Nový rekord:": "🎉 Nový rekord:",
+      "📤 Sdílet rekord": "📤 Zdieľať rekord",
+      "📤 Sdílet odznak": "📤 Zdieľať odznak",
+      "📤 Sdílet doplněk": "📤 Zdieľať doplnok",
+      "📤 Sdílet": "📤 Zdieľať",
+      "✅ Zkopírováno – vlož to kamarádovi do zprávy.": "✅ Skopírované – vlož to kamarátovi do správy.",
+      "Překonáš mě?": "Prekonáš ma?",
+      "Máš ho taky?": "Máš ho tiež?",
+      "Zvládneš to taky?": "Zvládneš to tiež?",
+      "🏆 Nový rekord!": "🏆 Nový rekord!",
+      "🏅 Nový odznak!": "🏅 Nový odznak!",
+      "✨ Mýtický doplněk!": "✨ Mýtický doplnok!",
+      "🌟 Legendární doplněk!": "🌟 Legendárny doplnok!",
+      "Otoč telefon na šířku": "Otoč telefón na šírku",
+      "Upravování": "Aktualizácia",
+      "Přeskočit ⏭": "Preskočiť ⏭",
+      "Přeskočit návod": "Preskočiť návod",
+      "Klepni pro start 🐍": "Ťukni pre štart 🐍",
+      "Klikni pro start 🐍": "Klikni pre štart 🐍",
+      "🔊 Klepni pro zvuk": "🔊 Ťukni pre zvuk",
+      "🔊 Klikni pro zvuk": "🔊 Klikni pre zvuk",
+      "🔇 Klepni pro zvuk": "🔇 Ťukni pre zvuk",
+      "📲 Nainstaluj si Hada!": "📲 Nainštaluj si Hada!",
+      "Hraj jako aplikace:": "Hraj ako aplikáciu:",
+      "ikonou na ploše": "ikonou na ploche",
+      "na celou obrazovku": "na celú obrazovku",
+      "a bez lišty prohlížeče. Aktualizuje se sama.": "a bez lišty prehliadača. Aktualizuje sa sama.",
+      "Nainstalovat": "Nainštalovať",
+      "Aplikaci už mám": "Aplikáciu už mám",
+      "Odložit": "Odložiť",
+      "🐍 Hadi": "🐍 Hady",
+      "Hadi": "Hady",
+      "🎩 Doplňky – nabídka": "🎩 Doplnky – ponuka",
+      "Doplňky": "Doplnky",
+      "Statistiky": "Štatistiky",
+      "Šatna": "Šatník",
+      "Dárek": "Darček",
+      "🎁 Dárek": "🎁 Darček",
+      "📊 Statistiky hadů": "📊 Štatistiky hadov",
+      "Červený": "Červený",
+      "Bílý": "Biely",
+      "Modrý": "Modrý",
+      "Růžový": "Ružový",
+      "Žlutý": "Žltý",
+      "Černý": "Čierny",
+      "Zářící": "Žiariaci",
+      "Duhový": "Dúhový",
+      "Duhový anděl": "Dúhový anjel",
+      "Čert": "Čert",
+      "Král": "Kráľ",
+      "Melounový": "Melónový",
+      "Ohnivý": "Ohnivý",
+      "Vánoční": "Vianočný",
+      "Výchozí": "Základný",
+      "Výchozí ✓": "Základný ✓",
+      "Král ✓": "Kráľ ✓",
+      "Ohnivý ✓": "Ohnivý ✓",
+      "Duhový had": "Dúhový had",
+      "Duhový had!": "Dúhový had!",
+      "Zářící had": "Žiariaci had",
+      "Zářící had!": "Žiariaci had!",
+      "Černý had": "Čierny had",
+      "Černý had!": "Čierny had!",
+      "Všechny hady": "Všetky hady",
+      "Všechny hady!": "Všetky hady!",
+      "Všechny hady jsou ve šatně!": "Všetky hady sú v šatníku!",
+      "✓ Tohoto hada už vlastníš": "✓ Tohto hada už vlastníš",
+      "zdarma": "zadarmo",
+      "Vzít": "Vziať",
+      "Sundat": "Zložiť",
+      "Nasadit": "Nasadiť",
+      "Zatím nemáš žádné skiny ve šatně": "Zatiaľ nemáš žiadne skiny v šatníku",
+      "Kolo štěstí": "Koleso šťastia",
+      "Vajíčko štěstí": "Vajíčko šťastia",
+      "Rozbít vajíčko": "Rozbiť vajíčko",
+      "Točí se…": "Točí sa…",
+      "Rozbíjí se…": "Rozbíja sa…",
+      "↓ Kolo štěstí a vajíčko jsou níž": "↓ Koleso šťastia a vajíčko sú nižšie",
+      "Občas padne vzácný duhový had (~10 % šance) a jen málokdy Král (~3 %).": "Občas padne vzácny dúhový had (~10 % šanca) a len málokedy Kráľ (~3 %).",
+      "V sobotu a v neděli má každý hráč jedno zdarma zatočení denně.": "V sobotu a v nedeľu má každý hráč jedno zatočenie zadarmo denne.",
+      "Dnešní zdarma už využito": "Dnešné zadarmo už využité",
+      "Dnešní zdarma zatočení už máš za sebou. Další až v sobotu nebo neděli.": "Dnešné zatočenie zadarmo už máš za sebou. Ďalšie až v sobotu alebo nedeľu.",
+      "Bohužel nic – zkus znovu.": "Bohužiaľ nič – skús znova.",
+      "Vzácná výhra z vajíčka!": "Vzácna výhra z vajíčka!",
+      "Legendární zlatý had z vajíčka!": "Legendárny zlatý had z vajíčka!",
+      "Legendární výhra z kola štěstí": "Legendárna výhra z kolesa šťastia",
+      "Už máš všechny hady – dostáváš 100 diamantů!": "Už máš všetky hady – dostávaš 100 diamantov!",
+      "Znovu jsi vyhrál duhového hada!": "Znova si vyhral dúhového hada!",
+      "Znovu jsi vyhrál kompletní kolekci!": "Znova si vyhral kompletnú kolekciu!",
+      "Znovu jsi vyhrál zářícího hada!": "Znova si vyhral žiariaceho hada!",
+      "Znovu jsi vyhrál černého hada!": "Znova si vyhral čierneho hada!",
+      "Včetně zářícího, černého i všech barev – všechno tvoje!": "Vrátane žiariaceho, čierneho aj všetkých farieb – všetko tvoje!",
+      "Červený, bílý, modrý, růžový i černý – všechno tvoje!": "Červený, biely, modrý, ružový aj čierny – všetko tvoje!",
+      "10 diamantů": "10 diamantov",
+      "25 diamantů": "25 diamantov",
+      "50 diamantů": "50 diamantov",
+      "100 diamantů": "100 diamantov",
+      "150 diamantů": "150 diamantov",
+      "250 diamantů": "250 diamantov",
+      "Za každých 5 bodů dostaneš 1 💎.": "Za každých 5 bodov dostaneš 1 💎.",
+      "Za kostku:": "Za kocku:",
+      "Máš ho od začátku": "Máš ho od začiatku",
+      "Kolo štěstí nebo vajíčko": "Koleso šťastia alebo vajíčko",
+      "Jen z adventního kalendáře (24. 12.)": "Len z adventného kalendára (24. 12.)",
+      "Jen z vajíčka štěstí (velmi vzácný, ~3 %)": "Len z vajíčka šťastia (veľmi vzácny, ~3 %)",
+      "Vajíčko štěstí (vzácný, ~10 %)": "Vajíčko šťastia (vzácny, ~10 %)",
+      "1 bod": "1 bod",
+      "2 body": "2 body",
+      "3 body": "3 body",
+      "4 body": "4 body",
+      "5 bodů": "5 bodov",
+      "10 bodů": "10 bodov",
+      "11 bodů": "11 bodov",
+      "15 bodů": "15 bodov",
+      "Pošli kamarádovi diamanty. Dostane je, až si zapne hru.": "Pošli kamarátovi diamanty. Dostane ich, keď si zapne hru.",
+      "Jméno hráče": "Meno hráča",
+      "Počet diamantů": "Počet diamantov",
+      "např. 10": "napr. 10",
+      "např. matus": "napr. matus",
+      "např. naty": "napr. naty",
+      "Poslat": "Poslať",
+      "Posílám…": "Posielam…",
+      "Poslat dárek": "Poslať darček",
+      "Sám sobě dárek poslat nemůžeš.": "Sám sebe darček poslať nemôžeš.",
+      "Napiš jméno hráče.": "Napíš meno hráča.",
+      "Napiš, kolik diamantů pošleš.": "Napíš, koľko diamantov pošleš.",
+      "👕 Tvoje doplňky": "👕 Tvoje doplnky",
+      "(hra pro jednoho a zombie mód)": "(hra pre jedného a zombie mód)",
+      "Zatím nemáš žádné doplňky – kup si něco z nabídky nahoře 👆": "Zatiaľ nemáš žiadne doplnky – kúp si niečo z ponuky hore 👆",
+      "🎲 Šance v každé nabídce:": "🎲 Šanca v každej ponuke:",
+      "– z různých kategorií klidně všechny najednou.": "– z rôznych kategórií pokojne všetky naraz.",
+      "běžné": "bežné",
+      "vzácné": "vzácne",
+      "epické": "epické",
+      "legendární": "legendárne",
+      "mýtické": "mýtické",
+      "mýtický": "mýtický",
+      "🎩 HLAVA": "🎩 HLAVA",
+      "😎 OBLIČEJ": "😎 TVÁR",
+      "👅 PUSA": "👅 ÚSTA",
+      "🧣 KRK": "🧣 KRK",
+      "✨ STOPA": "✨ STOPA",
+      "🏷️ JMÉNO": "🏷️ MENO",
+      "HLAVA": "HLAVA",
+      "OBLIČEJ": "TVÁR",
+      "PUSA": "ÚSTA",
+      "KRK": "KRK",
+      "STOPA": "STOPA",
+      "JMÉNO": "MENO",
+      "HLAVA · nasazeno": "HLAVA · nasadené",
+      "OBLIČEJ · nasazeno": "TVÁR · nasadené",
+      "PUSA · nasazeno": "ÚSTA · nasadené",
+      "KRK · nasazeno": "KRK · nasadené",
+      "STOPA · nasazeno": "STOPA · nasadené",
+      "JMÉNO · nasazeno": "MENO · nasadené",
+      "✔ Máš": "✔ Máš",
+      "🔄 nová nabídka za": "🔄 nová ponuka o",
+      "✔ MAX": "✔ MAX",
+      "Mašle": "Mašľa",
+      "Kšiltovka": "Šiltovka",
+      "Kouzelnický klobouk": "Kúzelnícky klobúk",
+      "Svatozář": "Svätožiara",
+      "Čertí rohy": "Čertovské rohy",
+      "Zlatá koruna": "Zlatá koruna",
+      "Brýle": "Okuliare",
+      "Lyžařské brýle": "Lyžiarske okuliare",
+      "Šála": "Šál",
+      "Medaile": "Medaila",
+      "Bublinková stopa": "Bublinková stopa",
+      "Hvězdná stopa": "Hviezdna stopa",
+      "Ohnivá stopa": "Ohnivá stopa",
+      "Duhová stopa": "Dúhová stopa",
+      "Konfetová stopa": "Konfetová stopa",
+      "Růžové jméno": "Ružové meno",
+      "Zlaté jméno": "Zlaté meno",
+      "Duhové jméno": "Dúhové meno",
+      "Absolventská čepice": "Absolventská čiapka",
+      "Helma": "Helma",
+      "Párty čepička": "Párty čiapočka",
+      "Kovbojský klobouk": "Kovbojský klobúk",
+      "Čarodějnický klobouk": "Čarodejnícky klobúk",
+      "Jednorožčí roh": "Jednorožcový roh",
+      "Diamantová koruna": "Diamantová koruna",
+      "Knír a brýle": "Fúzy a okuliare",
+      "Klaunský nos": "Klaunský nos",
+      "Rouška": "Rúško",
+      "Monokl": "Monokel",
+      "Maska superhrdiny": "Maska superhrdinu",
+      "Robotí oči": "Robotické oči",
+      "Kravata": "Kravata",
+      "Zvoneček": "Zvonček",
+      "Korále": "Korálky",
+      "Hrdinský plášť": "Hrdinský plášť",
+      "Zlatý řetěz": "Zlatá retiazka",
+      "Listová stopa": "Lístková stopa",
+      "Sněhová stopa": "Snehová stopa",
+      "Srdíčková stopa": "Srdiečková stopa",
+      "Blesková stopa": "Blesková stopa",
+      "Diamantová stopa": "Diamantová stopa",
+      "Modré jméno": "Modré meno",
+      "Zelené jméno": "Zelené meno",
+      "Ohnivé jméno": "Ohnivé meno",
+      "Třpytivé jméno": "Trblietavé meno",
+      "Kulich s bambulí": "Čiapka s brmbolcom",
+      "Věneček z kytiček": "Venček z kvietkov",
+      "Sluchátka": "Slúchadlá",
+      "Pirátský šátek": "Pirátska šatka",
+      "Zaječí uši": "Zajačie uši",
+      "Santova čepice": "Santova čiapka",
+      "Plamenná koruna": "Plameňová koruna",
+      "Koruna vesmíru": "Koruna vesmíru",
+      "Dračí helma": "Dračia helma",
+      "Vyplazený jazyk": "Vyplazený jazyk",
+      "Červené tvářičky": "Červené líčka",
+      "Neonové brýle": "Neónové okuliare",
+      "Laserové oči": "Laserové oči",
+      "Diamantová maska": "Diamantová maska",
+      "Stuha": "Stuha",
+      "Talisman": "Talizman",
+      "Andělská křídla": "Anjelské krídla",
+      "Hvězdný medailon": "Hviezdny medailón",
+      "Duhový plášť": "Dúhový plášť",
+      "Kytičková stopa": "Kvietková stopa",
+      "Bonbonová stopa": "Cukríková stopa",
+      "Ohňostrojová stopa": "Ohňostrojová stopa",
+      "Galaktická stopa": "Galaktická stopa",
+      "Fialové jméno": "Fialové meno",
+      "Ledové jméno": "Ľadové meno",
+      "Královské jméno": "Kráľovské meno",
+      "Adventní věneček": "Adventný venček",
+      "Prskavková stopa": "Prskavková stopa",
+      "👤 Profil hráče": "👤 Profil hráča",
+      "Nejlepší skóre": "Najlepšie skóre",
+      "Bonus bodů": "Bonus bodov",
+      "Odehráno her": "Odohraté hry",
+      "Snědeno kostek": "Zjedené kocky",
+      "Zabito zombie": "Zabité zombie",
+      "Výhry (více hráčů)": "Výhry (viac hráčov)",
+      "🏅 Odznaky": "🏅 Odznaky",
+      "Odznaky": "Odznaky",
+      "Tohle je tvůj profil – takhle tě vidí ostatní.": "Toto je tvoj profil – takto ťa vidia ostatní.",
+      "Zatím žádné odznaky.": "Zatiaľ žiadne odznaky.",
+      "👫 Přidat do přátel": "👫 Pridať do priateľov",
+      "✔ Už jste kamarádi": "✔ Už ste kamaráti",
+      "Žádost poslána!": "Žiadosť poslaná!",
+      "Napiš kamarádský kód hráče (třeba K-7P2QX). Řekne ti ho on sám – najde ho v Kamarádech.": "Napíš kamarátsky kód hráča (napríklad K-7P2QX). Povie ti ho on sám – nájde ho v Kamarátoch.",
+      "Kostkožrout": "Kockožrút",
+      "Lovec zombíků": "Lovec zombíkov",
+      "Vítěz": "Víťaz",
+      "Rekordman": "Rekordér",
+      "Boháč": "Boháč",
+      "Módní ikona": "Módna ikona",
+      "Sběratel": "Zberateľ",
+      "Kamarádíček": "Kamarátko",
+      "Nováček": "Nováčik",
+      "Mýtický": "Mýtický",
+      "Vylepšovač": "Vylepšovač",
+      "Adventník": "Adventník",
+      "Číslo 1": "Číslo 1",
+      "Odehraj první hru": "Odohraj prvú hru",
+      "Kup si mýtický doplněk": "Kúp si mýtický doplnok",
+      "Vylepši doplněk na ⭐⭐⭐": "Vylepši doplnok na ⭐⭐⭐",
+      "Otevři všech 24 okének adventu": "Otvor všetkých 24 okienok adventu",
+      "Buď první v žebříčku": "Buď prvý v rebríčku",
+      "Zatím nikdo": "Zatiaľ nikto",
+      "volné místo": "voľné miesto",
+      "👑 Jsi na 1. místě!": "👑 Si na 1. mieste!",
+      "Tvůj kamarádský kód:": "Tvoj kamarátsky kód:",
+      "Řekni ho kamarádovi osobně – on ho zadá a ty potvrdíš.": "Povedz ho kamarátovi osobne – on ho zadá a ty potvrdíš.",
+      "Kód kamaráda": "Kód kamaráta",
+      "Přidat": "Pridať",
+      "Žádosti o kamarádství": "Žiadosti o kamarátstvo",
+      "Žebříček kamarádů": "Rebríček kamarátov",
+      "Přijmout": "Prijať",
+      "Odmítnout": "Odmietnuť",
+      "Odebrat z kamarádů": "Odobrať z kamarátov",
+      "Zatím nemáš kamarády. Řekni kamarádovi svůj kód nebo zadej jeho.": "Zatiaľ nemáš kamarátov. Povedz kamarátovi svoj kód alebo zadaj jeho.",
+      "Napiš kód kamaráda (např. K-7P2QX).": "Napíš kód kamaráta (napr. K-7P2QX).",
+      "Kód má tvar K-XXXXX (5 znaků).": "Kód má tvar K-XXXXX (5 znakov).",
+      "Přenos na jiné zařízení": "Prenos na iné zariadenie",
+      "Tvůj přenosový kód:": "Tvoj prenosový kód:",
+      "Na jiném zařízení otevři Přenos a zadej tenhle kód – budeš tam mít stejné diamanty a hady. Kód nikomu neříkej.": "Na inom zariadení otvor Prenos a zadaj tento kód – budeš tam mať rovnaké diamanty a hady. Kód nikomu nehovor.",
+      "Např. K7P2QX": "Napr. K7P2QX",
+      "Použít": "Použiť",
+      "Kód má 6 znaků.": "Kód má 6 znakov.",
+      "Tenhle kód neexistuje.": "Tento kód neexistuje.",
+      "Tohle je tvůj kód z tohohle zařízení.": "Toto je tvoj kód z tohto zariadenia.",
+      "Server není dostupný, zkus to za chvíli.": "Server nie je dostupný, skús to o chvíľu.",
+      "QR kód na hru": "QR kód na hru",
+      "Splň všechny 3 úkoly": "Splň všetky 3 úlohy",
+      "Odehraj 3 hry": "Odohraj 3 hry",
+      "Odehraj 5 her": "Odohraj 5 hier",
+      "Odehraj 10 her": "Odohraj 10 hier",
+      "Sněz 30 kostek": "Zjedz 30 kociek",
+      "Sněz 50 kostek": "Zjedz 50 kociek",
+      "Sněz 100 kostek": "Zjedz 100 kociek",
+      "Sněz 3 tacos": "Zjedz 3 tacos",
+      "Měj hada dlouhého 15": "Maj hada dlhého 15",
+      "Měj hada dlouhého 20": "Maj hada dlhého 20",
+      "Měj hada dlouhého 30": "Maj hada dlhého 30",
+      "Udělej aspoň 50 bodů v jedné hře": "Urob aspoň 50 bodov v jednej hre",
+      "Udělej aspoň 100 bodů v jedné hře": "Urob aspoň 100 bodov v jednej hre",
+      "Nasbírej za den celkem 200 bodů": "Nazbieraj za deň spolu 200 bodov",
+      "Zabij 5 zombie": "Zabi 5 zombie",
+      "Zabij 10 zombie": "Zabi 10 zombie",
+      "Odehraj 2 hry v zombie módu": "Odohraj 2 hry v zombie móde",
+      "Zahraj si hru pro více hráčů": "Zahraj si hru pre viac hráčov",
+      "Vyhraj hru pro více hráčů": "Vyhraj hru pre viac hráčov",
+      "Kup si něco v obchodě": "Kúp si niečo v obchode",
+      "Nasaď si doplněk nebo hada": "Nasaď si doplnok alebo hada",
+      "Zatoč si kolem štěstí": "Zatoč si kolesom šťastia",
+      "Otevři!": "Otvor!",
+      "Teď!": "Teraz!",
+      "Každý den jedno okénko – jen ten den, jinak propadne. 24. 12. čeká Vánoční had!": "Každý deň jedno okienko – len v ten deň, inak prepadne. 24. 12. čaká Vianočný had!",
+      "🎡 kolo štěstí zdarma (najdeš ho v Šatně)": "🎡 koleso šťastia zadarmo (nájdeš ho v Šatníku)",
+      "🥚 vajíčko štěstí zdarma (najdeš ho v Šatně)": "🥚 vajíčko šťastia zadarmo (nájdeš ho v Šatníku)",
+      "🎄 Zatočení zdarma z adventního kalendáře…": "🎄 Zatočenie zadarmo z adventného kalendára…",
+      "Server – více hráčů": "Server – viac hráčov",
+      "Připojování…": "Pripájanie…",
+      "Připojování na server…": "Pripájanie na server…",
+      "Připojit znovu": "Pripojiť znova",
+      "Zpět na výběr": "Späť na výber",
+      "Zpět do lobby": "Späť do lobby",
+      "Konec kola": "Koniec kola",
+      "Kolo skončilo.": "Kolo skončilo.",
+      "Prohrál jsi.": "Prehral si.",
+      "Prohrál jsi – díváš se, jak hrají ostatní": "Prehral si – pozeráš, ako hrajú ostatní",
+      "Chat (Enter)": "Chat (Enter)",
+      "Pošli reakci:": "Pošli reakciu:",
+      "Připojeno – můžeš začít sám, nebo počkat na dalšího hráče.": "Pripojené – môžeš začať sám, alebo počkať na ďalšieho hráča.",
+      "Zatím nikdo jiný – pošli kamarádovi adresu serveru.": "Zatiaľ nikto iný – pošli kamarátovi adresu servera.",
+      "Nejsi připojený k serveru.": "Nie si pripojený k serveru.",
+      "Nejdřív musíš být připojený k serveru (chvilku počkej).": "Najprv musíš byť pripojený k serveru (chvíľku počkaj).",
+      "Odpojeno od serveru. Klikni Připojit znovu.": "Odpojené od servera. Klikni Pripojiť znova.",
+      "Spojení se serverem se přerušilo.": "Spojenie so serverom sa prerušilo.",
+      "Server neběží. Spusť npm run dev nebo nasaď na Cloudflare.": "Server nebeží. Spusti npm run dev alebo nasaď na Cloudflare.",
+      "Připojil ses se stejným jménem odjinud – tady jsi odpojený.": "Pripojil si sa s rovnakým menom odinakiaľ – tu si odpojený.",
+      "Připojil ses se stejným jménem odjinud.": "Pripojil si sa s rovnakým menom odinakiaľ.",
+      "Tohle jméno obsahuje sprosté slovo. Vyber si jiné.": "Toto meno obsahuje škaredé slovo. Vyber si iné.",
+      "Nejdřív si vyber jméno": "Najprv si vyber meno",
+      "Nejdřív si vyber jméno.": "Najprv si vyber meno.",
+      "Vyhozen ze hry": "Vyhodený z hry",
+      "Vyhozen na — minut": "Vyhodený na — minút",
+      "Důvod: —": "Dôvod: —",
+      "Zbývá: —": "Zostáva: —",
+      "🐍 Našel jsi tajemství! 😎": "🐍 Našiel si tajomstvo! 😎",
+      "Au! Nenaraž do zdi ani do sebe. Zatoč a hraj dál.": "Au! Nenaraz do steny ani do seba. Zatoč a hraj ďalej.",
+      "Hýbej joystickem nebo přejeď prstem": "Hýb joystickom alebo prejdi prstom",
+      "Ovládání": "Ovládanie",
+      "🎉 Co je nového": "🎉 Čo je nové",
+      "Tohle přibylo od minule:": "Toto pribudlo od minule:",
+      "Super, jdu hrát! 🐍": "Super, idem hrať! 🐍",
+      "Nový žebříček": "Nový rebríček",
+      "Stupně vítězů a tvoje místo dole": "Stupne víťazov a tvoje miesto dole",
+      "Hezčí obchod": "Krajší obchod",
+      "Jména hadů, třpyt a nové karty": "Mená hadov, trblietky a nové karty",
+      "Sdílení": "Zdieľanie",
+      "Pochlub se rekordem, odznakem nebo mýtickým doplňkem": "Pochváľ sa rekordom, odznakom alebo mýtickým doplnkom",
+      "⚔️ war-adamini.pages.dev": "⚔️ war-adamini.pages.dev",
+      "✨ Nový mýtický doplněk": "✨ Nový mýtický doplnok",
+      "🌟 Nový legendární doplněk": "🌟 Nový legendárny doplnok",
+      "ℹ️ Z každé kategorie (🎩 hlava, 😎 obličej, 👅 pusa, 🧣 krk, ✨ stopa, 🏷️ jméno) můžeš mít nasazenou": "ℹ️ Z každej kategórie (🎩 hlava, 😎 tvár, 👅 ústa, 🧣 krk, ✨ stopa, 🏷️ meno) môžeš mať nasadenú",
+      "1 věc": "1 vec",
+      "Vyhodit hráče": "Vyhodiť hráča",
+      "Důvod": "Dôvod",
+      "Skóre:": "Skóre:",
+      "Minuty": "Minúty",
+      "Sekundy": "Sekundy",
+      "TY": "TY",
+      "(ty)": "(ty)",
+      " (ty)": " (ty)",
+      "hráč": "hráč",
+      "hráči": "hráči",
+      "hráčů": "hráčov",
+      "neděle": "nedeľa",
+    };
+    var SK_PATTERNS = [
+      ["Ahoj, {0}!", "Ahoj, {0}!"],
+      ["🧟 Zombie mód – pozor, {0}!", "🧟 Zombie mód – pozor, {0}!"],
+      ["Hadi a doplňky. Máš 💎 {0}.", "Hady a doplnky. Máš 💎 {0}."],
+      ["Sbírej kostky, rosti a překonej svůj rekord{0}.", "Zbieraj kocky, rasti a prekonaj svoj rekord{0}."],
+      ["Sbírej kostky, rosti a překonej svůj rekord.", "Zbieraj kocky, rasti a prekonaj svoj rekord."],
+      ["Splněno {0} / {1} · nové úkoly za {2}", "Splnené {0} / {1} · nové úlohy o {2}"],
+      ["⏳ Nové úkoly za {0}", "⏳ Nové úlohy o {0}"],
+      ["{0} / {1} hotovo", "{0} / {1} hotovo"],
+      ["Splň všechny {0} úkoly ✅", "Splň všetky {0} úlohy ✅"],
+      ["Splň všechny {0} úkoly", "Splň všetky {0} úlohy"],
+      ["{0} · zombie mód dnes nejde", "{0} · zombie mód dnes nejde"],
+      ["✅ Úkol splněn! {0}", "✅ Úloha splnená! {0}"],
+      ["🎁 Všechny úkoly splněné! +{0} 💎", "🎁 Všetky úlohy splnené! +{0} 💎"],
+      ["Nový odznak! {0}", "Nový odznak! {0}"],
+      ["🏅 Nový odznak: {0}", "🏅 Nový odznak: {0}"],
+      ["🏅 Odznaky – {0} ({1})", "🏅 Odznaky – {0} ({1})"],
+      ["🏅 Odznaky ({0})", "🏅 Odznaky ({0})"],
+      ["Tvůj bonus: ⭐ +{0} % bodů", "Tvoj bonus: ⭐ +{0} % bodov"],
+      ["⭐ +{0} % bodů", "⭐ +{0} % bodov"],
+      ["+{0} % bodů", "+{0} % bodov"],
+      ["({0} % + {1} % za hvězdy)", "({0} % + {1} % za hviezdy)"],
+      ["⬆️ {0} za {1} 💎", "⬆️ {0} za {1} 💎"],
+      ["🔴 mýtická {0} %", "🔴 mýtická {0} %"],
+      ["🟡 legendární {0} %", "🟡 legendárna {0} %"],
+      ["🏷️ SLEVA: {0}", "🏷️ ZĽAVA: {0}"],
+      ["{0} hráčů · klikni na hráče a uvidíš jeho profil", "{0} hráčov · klikni na hráča a uvidíš jeho profil"],
+      ["{0} hráči · klikni na hráče a uvidíš jeho profil", "{0} hráči · klikni na hráča a uvidíš jeho profil"],
+      ["{0} hráč · klikni na hráče a uvidíš jeho profil", "{0} hráč · klikni na hráča a uvidíš jeho profil"],
+      ["{0} {1} · klikni na hráče a uvidíš jeho profil", "{0} {1} · klikni na hráča a uvidíš jeho profil"],
+      ["Tvoje místo: {0}. z {1} · na {2}. místo chybí {3} 💎", "Tvoje miesto: {0}. z {1} · na {2}. miesto chýba {3} 💎"],
+      ["{0} {1}. místo v žebříčku", "{0} {1}. miesto v rebríčku"],
+      ["{0} / {1} her → {2}", "{0} / {1} hier → {2}"],
+      ["{0} / {1} kostek → {2}", "{0} / {1} kociek → {2}"],
+      ["{0} / {1} zombíků → {2}", "{0} / {1} zombíkov → {2}"],
+      ["{0} / {1} výher → {2}", "{0} / {1} výhier → {2}"],
+      ["{0} / {1} bodů → {2}", "{0} / {1} bodov → {2}"],
+      ["{0} / {1} doplňků → {2}", "{0} / {1} doplnkov → {2}"],
+      ["{0} / {1} hadů → {2}", "{0} / {1} hadov → {2}"],
+      ["{0} / {1} kamarádů → {2}", "{0} / {1} kamarátov → {2}"],
+      ["Hotovo! {0} bodů", "Hotovo! {0} bodov"],
+      ["Hotovo! {0} her", "Hotovo! {0} hier"],
+      ["Hotovo! {0} kostek", "Hotovo! {0} kociek"],
+      ["Hotovo! {0} zombíků", "Hotovo! {0} zombíkov"],
+      ["Hotovo! {0} výher", "Hotovo! {0} výhier"],
+      ["Hotovo! {0} doplňků", "Hotovo! {0} doplnkov"],
+      ["Hotovo! {0} hadů", "Hotovo! {0} hadov"],
+      ["Hotovo! {0} kamarádů", "Hotovo! {0} kamarátov"],
+      ["Hotovo! {0}", "Hotovo! {0}"],
+      ["Odehraj první hru (+{0} 💎)", "Odohraj prvú hru (+{0} 💎)"],
+      ["Kup si mýtický doplněk (+{0} 💎)", "Kúp si mýtický doplnok (+{0} 💎)"],
+      ["Vylepši doplněk na ⭐⭐⭐ (+{0} 💎)", "Vylepši doplnok na ⭐⭐⭐ (+{0} 💎)"],
+      ["Otevři všech 24 okének adventu (+{0} 💎)", "Otvor všetkých 24 okienok adventu (+{0} 💎)"],
+      ["Buď první v žebříčku (+{0} 💎)", "Buď prvý v rebríčku (+{0} 💎)"],
+      ["Jak získat: Obchod za {0} 💎", "Ako získať: Obchod za {0} 💎"],
+      ["Jak získat: {0}", "Ako získať: {0}"],
+      ["Zatočit ({0} diamantů)", "Zatočiť ({0} diamantov)"],
+      ["Zatočit zdarma ({0})", "Zatočiť zadarmo ({0})"],
+      ["🎄 Zatočit zdarma ({0}×)", "🎄 Zatočiť zadarmo ({0}×)"],
+      ["Potřebuješ {0} diamantů (máš {1}).", "Potrebuješ {0} diamantov (máš {1})."],
+      ["Potřebuješ {0} diamantů (máš {1} celkem)", "Potrebuješ {0} diamantov (máš {1} spolu)"],
+      ["Nemáš dost diamantů – potřebuješ {0} 💎.", "Nemáš dosť diamantov – potrebuješ {0} 💎."],
+      ["Na vylepšení potřebuješ {0} 💎.", "Na vylepšenie potrebuješ {0} 💎."],
+      ["Máš jen {0} 💎.", "Máš len {0} 💎."],
+      ["Koupeno: {0}! Nasazeno – v Šatně ho můžeš sundat.", "Kúpené: {0}! Nasadené – v Šatníku ho môžeš zložiť."],
+      ["Vylepšeno: {0} → {1}", "Vylepšené: {0} → {1}"],
+      ["Skin koupen za {0} diamantů", "Skin kúpený za {0} diamantov"],
+      ["Skin máš zdarma", "Skin máš zadarmo"],
+      ["Vyhráváš {0}! Had je nasazený.", "Vyhrávaš {0}! Had je nasadený."],
+      ["Vyhráváš {0}!", "Vyhrávaš {0}!"],
+      ["{0} už máš – nasazen znovu + {1} diamantů.", "{0} už máš – nasadený znova + {1} diamantov."],
+      ["{0} je ve šatně a nasazený!", "{0} je v šatníku a nasadený!"],
+      ["{0} diamantů (máš {1})", "{0} diamantov (máš {1})"],
+      ["{0} diamantů", "{0} diamantov"],
+      ["{0} bodů", "{0} bodov"],
+      ["Máš 1 zdarma zatočení – jen dnes ({0}), když ho nestihneš, propadne.", "Máš 1 zatočenie zadarmo – len dnes ({0}), ak ho nestihneš, prepadne."],
+      ["Víkendové zatočení zdarma ({0})…", "Víkendové zatočenie zadarmo ({0})…"],
+      ["Dárek pro {0}:", "Darček pre {0}:"],
+      ["Poslal jsi {0} 💎 hráči {1}.", "Poslal si {0} 💎 hráčovi {1}."],
+      ["🎁 Hráč {0} ti poslal {1} 💎", "🎁 Hráč {0} ti poslal {1} 💎"],
+      ["Hotovo! Jsi hráč {0} a máš {1} diamantů.", "Hotovo! Si hráč {0} a máš {1} diamantov."],
+      ["Jméno {0} už má jiný hráč. Vyber si jiné, nebo jestli jsi to ty, zadej přenosový kód.", "Meno {0} už má iný hráč. Vyber si iné, alebo ak si to ty, zadaj prenosový kód."],
+      ["Ty a {0} jste kamarádi!", "Ty a {0} ste kamaráti!"],
+      ["{0} tě chce za kamaráda", "{0} ťa chce za kamaráta"],
+      ["{0} už není tvůj kamarád.", "{0} už nie je tvoj kamarát."],
+      ["{0} je zablokovaný – už ti nepošle žádost.", "{0} je zablokovaný – už ti nepošle žiadosť."],
+      ["Pozvánka poslána hráči {0} – počkej na něj tady.", "Pozvánka poslaná hráčovi {0} – počkaj na neho tu."],
+      ["🎮 {0} tě zve do hry!", "🎮 {0} ťa volá do hry!"],
+      ["{0} je ve hře pro více hráčů s tebou – po kole začnete spolu.", "{0} je v hre pre viac hráčov s tebou – po kole začnete spolu."],
+      ["Připojeno – {0} hráči online. Kdokoli může spustit hru.", "Pripojené – {0} hráči online. Ktokoľvek môže spustiť hru."],
+      ["Hra právě běží ({0} hráči) – počkej, až skončí kolo.", "Hra práve beží ({0} hráči) – počkaj, kým skončí kolo."],
+      ["Prohrál jsi. Vyhrál {0}.", "Prehral si. Vyhral {0}."],
+      ["Vyhrál {0}.", "Vyhral {0}."],
+      ["Vyhrál jsi! Bonus za výhru: +{0} (+10 %)", "Vyhral si! Bonus za výhru: +{0} (+10 %)"],
+      ["Adresa pro kamarády: {0}", "Adresa pre kamarátov: {0}"],
+      ["Zpráva od ownera: {0}", "Správa od ownera: {0}"],
+      ["TEST: otevírej okénka postupně (normálně jen v ten den). Otevřeno {0}/24.", "TEST: otváraj okienka postupne (normálne len v ten deň). Otvorené {0}/24."],
+      ["Každý den jedno okénko – jen ten den, jinak propadne. Otevřeno {0}/24. Za všech 24 bonus {1} 💎!", "Každý deň jedno okienko – len v ten deň, inak prepadne. Otvorené {0}/24. Za všetkých 24 bonus {1} 💎!"],
+      ["🏆 Otevřel jsi všech 24 okének – bonus {0} 💎!", "🏆 Otvoril si všetkých 24 okienok – bonus {0} 💎!"],
+      ["🎁 {0}: dostáváš {1}!", "🎁 {0}: dostávaš {1}!"],
+      ["🧟 Zabitých zombie: {0} (+{1} 💎){2}", "🧟 Zabitých zombie: {0} (+{1} 💎){2}"],
+      ["🧟 Zabito: {0}", "🧟 Zabité: {0}"],
+      ["⭐ Bonus za doplňky (+{0} %): +{1}", "⭐ Bonus za doplnky (+{0} %): +{1}"],
+      ["Celkem: {0}", "Spolu: {0}"],
+      ["🐍 Délka hada: {0} · 🏆 Rekord: {1}", "🐍 Dĺžka hada: {0} · 🏆 Rekord: {1}"],
+      ["🐍 Délka: {0}", "🐍 Dĺžka: {0}"],
+      ["🏆 Rekord: {0}", "🏆 Rekord: {0}"],
+      ["Zbývá: {0}", "Zostáva: {0}"],
+      ["Skóre: {0}", "Skóre: {0}"],
+      ["Verze {0}", "Verzia {0}"],
+      ["💎 {0}", "💎 {0}"],
+      ["{0} h {1} min", "{0} h {1} min"],
+    ];
+    var SK_HTML = {
+      "Klepni na <b>Začít hru</b>.": "Ťukni na <b>Začať hru</b>.",
+      "Klikni na <b>Začít hru</b> (nebo zmáčkni <b>mezerník</b>).": "Klikni na <b>Začať hru</b> (alebo stlač <b>medzerník</b>).",
+      "Napiš svoje <b>jméno</b> a klikni na <b>Pokračovat</b>. Uvidí ho ostatní hráči i v žebříčku.": "Napíš svoje <b>meno</b> a klikni na <b>Pokračovať</b>. Uvidia ho ostatní hráči aj v rebríčku.",
+      "Někdy běží <b>tacos event</b> (všední dny 16:00–16:15, o víkendu celý den) – objeví se <b>zlaté kostky s tacem</b> a dají 💎 navíc.": "Niekedy beží <b>tacos event</b> (pracovné dni 16:00–16:15, cez víkend celý deň) – objavia sa <b>zlaté kocky s tacom</b> a dajú 💎 navyše.",
+      "Pozor! Když narazíš do <b>zdi</b> nebo do <b>sebe</b>, hra končí. Teď v návodu se ti nic nestane.": "Pozor! Keď narazíš do <b>steny</b> alebo do <b>seba</b>, hra končí. Teraz v návode sa ti nič nestane.",
+      "Sněz <b>kostku</b> – had vyroste o kousek a dostaneš <b>body</b>.": "Zjedz <b>kocku</b> – had narastie o kúsok a dostaneš <b>body</b>.",
+      "Super, umíš to! 🎉 V menu najdeš ještě <b>Žebříček</b> (kdo má nejvíc 💎) a <b>Přenos</b> (kód, abys měl stejné 💎 a hady na jiném zařízení). Hodně štěstí!": "Super, vieš to! 🎉 V menu nájdeš ešte <b>Rebríček</b> (kto má najviac 💎) a <b>Prenos</b> (kód, aby si mal rovnaké 💎 a hady na inom zariadení). Veľa šťastia!",
+      "Tohle je <b>pauza</b>. Můžeš hru <b>ukončit</b>, vrátit se do <b>hlavní nabídky</b> nebo otevřít <b>Obchod</b>. Klikni na <b>Obchod</b>.": "Toto je <b>pauza</b>. Môžeš hru <b>ukončiť</b>, vrátiť sa do <b>hlavnej ponuky</b> alebo otvoriť <b>Obchod</b>. Klikni na <b>Obchod</b>.",
+      "Tohle je tvůj had. Zatoč ho <b>joystickem vpravo dole</b> (nebo přejeď prstem po ploše).": "Toto je tvoj had. Zatoč ho <b>joystickom vpravo dole</b> (alebo prejdi prstom po ploche).",
+      "Tohle je tvůj had. Zatoč ho <b>šipkami</b> nebo <b>W A S D</b>.": "Toto je tvoj had. Zatoč ho <b>šípkami</b> alebo <b>W A S D</b>.",
+      "V <b>šatně</b> si nasazuješ koupené hady. Je tu <b>kolo štěstí</b> (100 💎) a <b>vajíčko</b> (250 💎) – vyhraješ diamanty nebo černého (<b>4</b>), zlatého (<b>5</b>) a duhového (<b>10</b> bodů) hada. Dej <b>Zpět</b> a ještě jednou <b>Zpět</b>.": "V <b>šatníku</b> si nasadzuješ kúpené hady. Je tu <b>koleso šťastia</b> (100 💎) a <b>vajíčko</b> (250 💎) – vyhráš diamanty alebo čierneho (<b>4</b>), zlatého (<b>5</b>) a dúhového (<b>10</b> bodov) hada. Daj <b>Späť</b> a ešte raz <b>Späť</b>.",
+      "V obchodě kupuješ <b>hady</b> za 💎. Lepší had = víc bodů za kostku: bílý, modrý, růžový a žlutý <b>2</b> (10 💎), červený <b>3</b> (50 💎). Klikni na <b>Šatna</b>.": "V obchode kupuješ <b>hady</b> za 💎. Lepší had = viac bodov za kocku: biely, modrý, ružový a žltý <b>2</b> (10 💎), červený <b>3</b> (50 💎). Klikni na <b>Šatník</b>.",
+      "Vítej ve hře Had! Tady vybíráš, jak chceš hrát. <b>Hra pro jednoho hráče</b> – hraješ sám, sbíráš kostky a diamanty. <b>Hra pro více hráčů</b> – hraješ s kamarády, kdo vydrží nejdéle, vyhraje. Začni: klikni na <b>Hra pro jednoho hráče</b>.": "Vitaj v hre Had! Tu vyberáš, ako chceš hrať. <b>Hra pre jedného hráča</b> – hráš sám, zbieraš kocky a diamanty. <b>Hra pre viac hráčov</b> – hráš s kamarátmi, kto vydrží najdlhšie, vyhrá. Začni: klikni na <b>Hra pre jedného hráča</b>.",
+      "Za <b>5 bodů</b> dostaneš <b>1 💎</b> – počet vidíš u diamantu. Sněz ještě pár kostek!": "Za <b>5 bodov</b> dostaneš <b>1 💎</b> – počet vidíš pri diamante. Zjedz ešte pár kociek!",
+      "<b>Esc</b> vlevo nahoře": "<b>Esc</b> vľavo hore",
+      "Zmáčkni <b>Esc</b> – hra se pozastaví.": "Stlač <b>Esc</b> – hra sa pozastaví.",
+      "Zmáčkni <b>Esc</b> vlevo nahoře – hra se pozastaví.": "Stlač <b>Esc</b> vľavo hore – hra sa pozastaví.",
+      "Zmáčkni <b>Esc</b> a hraj dál.": "Stlač <b>Esc</b> a hraj ďalej.",
+      "Zmáčkni <b>Esc</b> vlevo nahoře a hraj dál.": "Stlač <b>Esc</b> vľavo hore a hraj ďalej.",
+      "Au! Nenaraž do zdi ani do sebe. Zatoč a hraj dál.": "Au! Nenaraz do steny ani do seba. Zatoč a hraj ďalej.",
+      "1) Hra běží na <strong>Cloudflare</strong><br>2) Kamarád otevře <strong>stejnou adresu</strong> v prohlížeči<br>3) Každý zadá jiné jméno → <strong>Začít hru</strong> (jde i sám pro test)": "1) Hra beží na <strong>Cloudflare</strong><br>2) Kamarát otvorí <strong>rovnakú adresu</strong> v prehliadači<br>3) Každý zadá iné meno → <strong>Začať hru</strong> (ide aj sám na test)",
+    };
+      var EN_NAMES = ["Čarodějnický klobouk", "Absolventská čepice", "Kouzelnický klobouk", "Ohňostrojová stopa", "Diamantová koruna", "Věneček z kytiček", "Kovbojský klobouk", "Maska superhrdiny", "Diamantová maska", "Diamantová stopa", "Hvězdný medailon", "Galaktická stopa", "Bublinková stopa", "Prskavková stopa", "Adventní věneček", "Kulich s bambulí", "Červené tvářičky", "Kytičková stopa", "Konfetová stopa", "Bonbonová stopa", "Královské jméno", "Andělská křídla", "Vyplazený jazyk", "Srdíčková stopa", "Plamenná koruna", "Hrdinský plášť", "Třpytivé jméno", "Koruna vesmíru", "Blesková stopa", "Pirátský šátek", "Jednorožčí roh", "Santova čepice", "Lyžařské brýle", "Sněhová stopa", "Hvězdná stopa", "Neonové brýle", "Listová stopa", "Lovec zombíků", "Párty čepička", "Fialové jméno", "Zlatá koruna", "Ohnivé jméno", "Knír a brýle", "Duhová stopa", "Růžové jméno", "Zelené jméno", "Duhový plášť", "Duhový anděl", "Ohnivá stopa", "Laserové oči", "Klaunský nos", "Ledové jméno", "Duhové jméno", "Kostkožrout", "Modré jméno", "Zlatý řetěz", "Dračí helma", "Módní ikona", "Kamarádíček", "Zlaté jméno", "Zaječí uši", "Robotí oči", "Duhový had", "Čertí rohy", "Zářící had", "Vylepšovač", "Rekordman", "Adventník", "Sluchátka", "Melounový", "Černý had", "Kšiltovka", "Svatozář", "Talisman", "Zvoneček", "Sběratel", "Číslo 1", "Kravata", "Červený", "Výchozí", "Vánoční", "Nováček", "Mýtický", "Medaile", "Monokl", "Rouška", "Duhový", "Růžový", "Korále", "Ohnivý", "Zářící", "Vítěz", "Mašle", "Černý", "Boháč", "Brýle", "Modrý", "Stuha", "Žlutý", "Helma", "Bílý", "Šála", "Král", "Hráč", "Čert"];
+      var LANGS = { en: { d: EN, p: EN_PATTERNS, h: EN_HTML }, sk: { d: SK, p: SK_PATTERNS, h: SK_HTML } };
+      var D = EN, H = EN_HTML, patterns = [];
       function trNames(t) {
         var r = t;
-        EN_NAMES.forEach(function (n) { if (r.indexOf(n) >= 0) r = r.split(n).join(EN[n]); });
+        EN_NAMES.forEach(function (n) { if (D.hasOwnProperty(n) && r.indexOf(n) >= 0) r = r.split(n).join(D[n]); });
         return r === t ? null : r;
       }
-      var patterns = EN_PATTERNS.map(function (p) {
+      function buildPatterns(list) { return list.map(function (p) {
         var parts = p[0].split(/\{(\d)\}/);
         var re = '';
         for (var i = 0; i < parts.length; i++) re += i % 2 ? '([\\s\\S]+?)' : parts[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         return { re: new RegExp('^' + re + '$'), order: (p[0].match(/\{(\d)\}/g) || []).map(function (x) { return +x[1]; }), out: p[1] };
-      });
+      }); }
+      function useLang() {
+        var L = LANGS[lang];
+        if (!L) return;
+        D = L.d; H = L.h; patterns = buildPatterns(L.p);
+      }
+      useLang();
       function trCore(t) {
-        if (EN.hasOwnProperty(t)) return EN[t];
+        if (D.hasOwnProperty(t)) return D[t];
         for (var i = 0; i < patterns.length; i++) {
           var m = t.match(patterns[i].re);
           if (!m) continue;
@@ -340,7 +947,7 @@
         return null;
       }
       function tr(text) {
-        if (lang !== 'en' || !text) return text;
+        if (lang === 'cs' || !text) return text;
         var m = String(text).match(/^(\s*)([\s\S]*?)(\s*)$/);
         var core = m[2];
         if (!core || !/[A-Za-zÀ-ž]/.test(core)) return text;
@@ -362,7 +969,7 @@
         configurable: true,
         get: function () { return desc.get.call(this); },
         set: function (v) {
-          if (lang === 'en' && typeof v === 'string' && EN_HTML.hasOwnProperty(v)) v = EN_HTML[v];
+          if (lang !== 'cs' && typeof v === 'string' && H.hasOwnProperty(v)) v = H[v];
           desc.set.call(this, v);
         },
       });
@@ -370,7 +977,7 @@
       var ft = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (t) {
         var a = Array.prototype.slice.call(arguments);
-        if (lang === 'en' && typeof t === 'string') a[0] = tr(t);
+        if (lang !== 'cs' && typeof t === 'string') a[0] = tr(t);
         return ft.apply(this, a);
       };
       // texty v HTML: původní český text si pamatujeme, ať jde přepnout zpátky
@@ -383,7 +990,7 @@
         var v = n.nodeValue;
         if (mine.get(n) === v) return; // tohle jsme tam dali my
         orig.set(n, v);
-        var t = lang === 'en' ? tr(v) : v;
+        var t = lang !== 'cs' ? tr(v) : v;
         if (t !== v) { mine.set(n, t); n.nodeValue = t; }
       }
       function doAttrs(el) {
@@ -393,7 +1000,7 @@
           var cur = el.getAttribute(a);
           if (el.getAttribute('data-tr-' + a) !== cur) el.setAttribute(key, cur);
           var cs = el.getAttribute(key) || cur;
-          var t = lang === 'en' ? tr(cs) : cs;
+          var t = lang !== 'cs' ? tr(cs) : cs;
           el.setAttribute('data-tr-' + a, t);
           if (t !== cur) el.setAttribute(a, t);
         });
@@ -419,7 +1026,7 @@
         }
       }
       var csTitle = document.title;
-      function applyTitle() { document.title = lang === 'en' ? tr(csTitle) : csTitle; }
+      function applyTitle() { document.title = lang !== 'cs' ? tr(csTitle) : csTitle; }
       function start() {
         document.documentElement.lang = lang;
         applyTitle();
@@ -433,15 +1040,17 @@
         }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
       }
       // přeložit kousek stránky hned (ještě před načtením celé stránky)
-      window.snakeTrNow = function (el) { if (lang === 'en' && el) walk(el); };
+      window.snakeTrNow = function (el) { if (lang !== 'cs' && el) walk(el); };
       window.setSnakeLang = function (l) {
-        l = l === 'en' ? 'en' : 'cs';
+        l = l === 'en' || l === 'sk' ? l : 'cs';
         if (l === lang) return;
         try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+        restore(document.body);
         lang = l;
+        useLang();
         document.documentElement.lang = lang;
         applyTitle();
-        if (lang === 'cs') restore(document.body); else walk(document.body);
+        if (lang !== 'cs') walk(document.body);
         document.dispatchEvent(new CustomEvent('snake-lang'));
       };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
@@ -6071,6 +6680,7 @@
               <button type="button" class="btn cm-go" id="cmGo"></button>
               <div class="lang-pick cm-lang" id="cmLang" data-no-tr hidden>
                 <button type="button" class="lang-btn" data-lang="cs">🇨🇿 Čeština</button>
+                <button type="button" class="lang-btn" data-lang="sk">🇸🇰 Slovenčina</button>
                 <button type="button" class="lang-btn" data-lang="en">🇬🇧 English</button>
               </div>
               <div class="cm-hint">šipky ↑ ↓ vybírají · Enter potvrdí</div>
@@ -6237,7 +6847,8 @@
           <p class="name-card-hint">Tohle jméno uvidí ostatní hráči v žebříčku i ve hře.</p>
           <div class="lang-pick" data-no-tr>
             <button type="button" class="lang-btn" data-lang="cs">🇨🇿 Čeština</button>
-            <button type="button" class="lang-btn" data-lang="en">🇬🇧 English</button>
+            <button type="button" class="lang-btn" data-lang="sk">🇸🇰 Slovenčina</button>
+                <button type="button" class="lang-btn" data-lang="en">🇬🇧 English</button>
           </div>
           <div class="name-field">
             <input type="text" id="playerNameInput" class="name-input" maxlength="20" placeholder="Tvé jméno" autocomplete="off">
@@ -12047,27 +12658,27 @@
 
       // Tip na obrazovce „Upravování“ – pokaždé jiný
       const UPDATE_TIPS = [
-        // [druh, česky, anglicky] – druh: 'tip' = rada do hry, 'fakt' = zajímavost o hře
-        ['fakt', 'Ve hře je 73 doplňků – ale jen 7 z nich je mýtických ✨.', 'There are 73 items in the game – but only 7 of them are mythic ✨.'],
-        ['fakt', 'Krále 👑 najdeš jen ve 3 vajíčkách ze 100.', 'You find the King 👑 in only 3 eggs out of 100.'],
-        ['fakt', 'Duhový had je ve vajíčku jen v 1 z 10 případů 🌈.', 'The rainbow snake is in only 1 egg out of 10 🌈.'],
-        ['fakt', 'Na kole štěstí je políčko, které ti dá všechny hady najednou 🎡.', 'The wheel of fortune has a slot that gives you all the snakes at once 🎡.'],
-        ['fakt', 'Hra Had vznikla 2. listopadu 2026 a od té doby dostala přes 300 vylepšení 🛠️.', 'Snake was created on 2 November 2026 and has had over 300 improvements since 🛠️.'],
-        ['fakt', 'Duhový anděl a Čert existují jen 3 dny v roce – kolem Mikuláše 😇😈.', 'The Rainbow angel and the Devil exist only 3 days a year – around St. Nicholas Day 😇😈.'],
-        ['fakt', 'O Vánocích (24.–26. 12.) dá vánoční had za každou kostku 3 💎 🎄.', 'At Christmas (24–26 Dec) the Christmas snake gives 3 💎 for every cube 🎄.'],
-        ['fakt', 'Denních úkolů je 21 druhů – každý den dostaneš jiné 3 ✅.', 'There are 21 kinds of daily quests – every day you get a different 3 ✅.'],
-        ['fakt', 'Hra umí česky i anglicky – jazyk změníš v menu 🌐.', 'The game speaks Czech and English – change the language in the menu 🌐.'],
-        ['tip', 'Duhový had dá za každou kostku 10 bodů = 2 💎 za jedinou kostku!', 'The rainbow snake gives 10 points per cube = 2 💎 for a single cube!'],
-        ['tip', 'V menu je schované tajemství 🤫 Zkus šipky…', 'There is a secret hidden in the menu 🤫 Try the arrows…'],
-        ['tip', 'Zlaté kostky s tacem 🌮 dávají diamanty navíc – hlídej si tacos event!', 'Golden taco cubes 🌮 give extra diamonds – watch out for the tacos event!'],
+        // [druh, česky, anglicky, slovensky] – druh: 'tip' = rada do hry, 'fakt' = zajímavost o hře
+        ['fakt', 'Ve hře je 73 doplňků – ale jen 7 z nich je mýtických ✨.', 'There are 73 items in the game – but only 7 of them are mythic ✨.', 'V hre je 73 doplnkov – ale len 7 z nich je mýtických ✨.'],
+        ['fakt', 'Krále 👑 najdeš jen ve 3 vajíčkách ze 100.', 'You find the King 👑 in only 3 eggs out of 100.', 'Kráľa 👑 nájdeš len v 3 vajíčkach zo 100.'],
+        ['fakt', 'Duhový had je ve vajíčku jen v 1 z 10 případů 🌈.', 'The rainbow snake is in only 1 egg out of 10 🌈.', 'Dúhový had je vo vajíčku len v 1 z 10 prípadov 🌈.'],
+        ['fakt', 'Na kole štěstí je políčko, které ti dá všechny hady najednou 🎡.', 'The wheel of fortune has a slot that gives you all the snakes at once 🎡.', 'Na kolese šťastia je políčko, ktoré ti dá všetky hady naraz 🎡.'],
+        ['fakt', 'Hra Had vznikla 2. listopadu 2026 a od té doby dostala přes 300 vylepšení 🛠️.', 'Snake was created on 2 November 2026 and has had over 300 improvements since 🛠️.', 'Hra Had vznikla 2. novembra 2026 a odvtedy dostala cez 300 vylepšení 🛠️.'],
+        ['fakt', 'Duhový anděl a Čert existují jen 3 dny v roce – kolem Mikuláše 😇😈.', 'The Rainbow angel and the Devil exist only 3 days a year – around St. Nicholas Day 😇😈.', 'Dúhový anjel a Čert existujú len 3 dni v roku – okolo Mikuláša 😇😈.'],
+        ['fakt', 'O Vánocích (24.–26. 12.) dá vánoční had za každou kostku 3 💎 🎄.', 'At Christmas (24–26 Dec) the Christmas snake gives 3 💎 for every cube 🎄.', 'Na Vianoce (24.–26. 12.) dá vianočný had za každú kocku 3 💎 🎄.'],
+        ['fakt', 'Denních úkolů je 21 druhů – každý den dostaneš jiné 3 ✅.', 'There are 21 kinds of daily quests – every day you get a different 3 ✅.', 'Denných úloh je 21 druhov – každý deň dostaneš iné 3 ✅.'],
+        ['fakt', 'Hra umí česky, slovensky i anglicky – jazyk změníš v menu 🌐.', 'The game speaks Czech, Slovak and English – change the language in the menu 🌐.', 'Hra vie po česky, po slovensky aj po anglicky – jazyk zmeníš v menu 🌐.'],
+        ['tip', 'Duhový had dá za každou kostku 10 bodů = 2 💎 za jedinou kostku!', 'The rainbow snake gives 10 points per cube = 2 💎 for a single cube!', 'Dúhový had dá za každú kocku 10 bodov = 2 💎 za jedinú kocku!'],
+        ['tip', 'V menu je schované tajemství 🤫 Zkus šipky…', 'There is a secret hidden in the menu 🤫 Try the arrows…', 'V menu je schované tajomstvo 🤫 Skús šípky…'],
+        ['tip', 'Zlaté kostky s tacem 🌮 dávají diamanty navíc – hlídej si tacos event!', 'Golden taco cubes 🌮 give extra diamonds – watch out for the tacos event!', 'Zlaté kocky s tacom 🌮 dávajú diamanty navyše – sleduj tacos event!'],
       ];
       function showUpdateTip() {
         const el = document.getElementById('updateTip');
         if (!el) return;
-        const en = window.snakeLang && window.snakeLang() === 'en';
+        const l = window.snakeLang ? window.snakeLang() : 'cs';
         const t = UPDATE_TIPS[Math.floor(Math.random() * UPDATE_TIPS.length)];
         const label = '💡 <b>Tip:</b>';
-        el.innerHTML = `${label} ${en ? t[2] : t[1]}`;
+        el.innerHTML = `${label} ${l === 'en' ? t[2] : l === 'sk' ? t[3] : t[1]}`;
       }
 
       async function checkForUpdate() {
@@ -12159,11 +12770,13 @@
         // o Vánocích (10. 11. – 25. 12.) je vánoční animace (všechna zařízení), 26. 12. zase původní
         const [im, id] = pragueMonthDay();
         const xmas = (im === 11 && id >= 10) || (im === 12 && id <= 25);
-        // v angličtině anglická animace (SNAKE / collect cubes / Merry Christmas!)
-        const langBase = window.snakeLang && window.snakeLang() === 'en' ? `${base}-en` : base;
+        // v angličtině anglická animace (SNAKE / collect cubes / Merry Christmas!),
+        // ve slovenčině slovenská (HAD / zbieraj kocky / Veselé Vianoce!)
+        const curLang = window.snakeLang ? window.snakeLang() : 'cs';
+        const langBase = curLang === 'en' || curLang === 'sk' ? `${base}-${curLang}` : base;
         const introBase = xmas ? `${langBase}-vanoce` : langBase;
         video.src = video.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"') ? `${introBase}.mp4` : `${introBase}.webm`;
-        // anglické video se nenačte? pustit české
+        // anglické / slovenské video se nenačte? pustit české
         if (langBase !== base) {
           const csBase = xmas ? `${base}-vanoce` : base;
           video.onerror = () => {
