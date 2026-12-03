@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.18">
+  <meta name="snake-version" content="2.0.19">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -1507,6 +1507,9 @@
       object-fit: contain;
       touch-action: none;
     }
+
+    /* Sníh na hrací ploše (20. 11. – 5. 1.) – jen ozdoba nad hrou */
+    .canvas-container #snowFx { position: absolute; inset: 0; pointer-events: none; background: transparent; }
 
     .joystick,
     .touch-esc,
@@ -6710,6 +6713,7 @@
     <div class="spectate-notice" id="spectateNotice" role="status">Prohrál jsi – díváš se, jak hrají ostatní</div>
     <div class="canvas-container">
       <canvas id="game" width="960" height="720"></canvas>
+      <canvas id="snowFx" width="960" height="720" aria-hidden="true"></canvas>
       <div class="tut-hint" id="tutHint" role="status">
         <span class="tut-hint-snake" aria-hidden="true"><i style="background:rgb(180,255,88)"></i><i style="background:rgb(90,236,172)"></i><i class="head" style="background:rgb(0,217,255)"></i></span>
         <span id="tutHintText"></span>
@@ -14620,6 +14624,60 @@
         return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', month: '2-digit', day: '2-digit' })
           .format(now).split('-').map(Number);
       }
+
+      // ---------- Sníh na hrací ploše: od 20. listopadu do 5. ledna (český čas) ----------
+      // Jen ozdoba – vločky pomalu padají přes plochu, na hru nemají vliv. Kolem Vánoc sněží víc.
+      (() => {
+        const cv = document.getElementById('snowFx');
+        if (!cv) return;
+        const sctx = cv.getContext('2d');
+        function snowAmount() {
+          const [m, d] = pragueMonthDay();
+          if ((m === 11 && d >= 20) || m === 12 || (m === 1 && d <= 5)) {
+            return m === 12 && d >= 20 && d <= 26 ? 80 : 50;
+          }
+          return 0;
+        }
+        let amount = snowAmount();
+        setInterval(() => { amount = snowAmount(); }, 60000);
+        const flakes = [];
+        const mk = (y) => ({
+          x: Math.random() * 960, y: y ?? Math.random() * 720,
+          r: 1.2 + Math.random() * 2.6, vy: 18 + Math.random() * 34,
+          sway: 10 + Math.random() * 25, ph: Math.random() * 6.28, a: 0.35 + Math.random() * 0.45,
+        });
+        let last = 0, shown = false;
+        function frame(now) {
+          requestAnimationFrame(frame);
+          const on = amount > 0 && (running || paused) && !multiInGame && !multiSpectating && !document.hidden;
+          if (!on) {
+            if (shown) { sctx.clearRect(0, 0, 960, 720); shown = false; }
+            last = now;
+            return;
+          }
+          const dt = Math.min(0.05, (now - last) / 1000 || 0);
+          last = now;
+          while (flakes.length < amount) flakes.push(mk());
+          if (flakes.length > amount) flakes.length = amount;
+          sctx.clearRect(0, 0, 960, 720);
+          shown = true;
+          for (const f of flakes) {
+            if (!paused) {
+              f.y += f.vy * dt;
+              f.ph += dt * 1.3;
+              if (f.y > 726) Object.assign(f, mk(-6));
+            }
+            const x = f.x + Math.sin(f.ph) * f.sway;
+            sctx.globalAlpha = f.a;
+            sctx.fillStyle = '#ffffff';
+            sctx.beginPath();
+            sctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+            sctx.fill();
+          }
+          sctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(frame);
+      })();
 
       // Zimní ozdoby v menu: 1. 12. – 6. 1. (český čas). Světýlka visí v obloučcích přes celou šířku.
       (() => {
