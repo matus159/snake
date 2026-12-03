@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.17">
+  <meta name="snake-version" content="2.0.18">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -17,6 +17,7 @@
       if (lang !== 'en' && lang !== 'sk') lang = 'cs';
     // Přesné texty (čeština → angličtina)
     var EN = {
+      'ÚROVEŇ': 'LEVEL', '👑 Hadí legenda': '👑 Snake legend', '🔥 Hadí mistr': '🔥 Snake master', '⚡ Lovec kostek': '⚡ Cube hunter', '🐍 Šikovný had': '🐍 Skilled snake', '🌱 Nováček': '🌱 Beginner',
       'Had – sbírej kostky': 'Snake – collect cubes',
       'Šipky nebo WASD': 'Arrows or WASD',
       '· sbírej kostky, narůstáš · neudeř se do sebe ani do okraje': '· collect cubes, grow · don’t hit yourself or the edge',
@@ -180,6 +181,7 @@
     };
     // Texty s čísly nebo jmény ({0}, {1} … se doplní)
     var EN_PATTERNS = [
+      ['🍬 {0} / {1} do další úrovně', '🍬 {0} / {1} to the next level'],
       ['Ahoj, {0}!', 'Hi, {0}!'],
       ['🧟 Zombie mód – pozor, {0}!', '🧟 Zombie mode – watch out, {0}!'],
       ['Hadi a doplňky. Máš 💎 {0}.', 'Snakes and accessories. You have 💎 {0}.'],
@@ -319,6 +321,7 @@
 
     // ---------- Slovenčina (čeština → slovenčina) ----------
     var SK = {
+      "ÚROVEŇ": "ÚROVEŇ", "👑 Hadí legenda": "👑 Hadia legenda", "🔥 Hadí mistr": "🔥 Hadí majster", "⚡ Lovec kostek": "⚡ Lovec kociek", "🐍 Šikovný had": "🐍 Šikovný had", "🌱 Nováček": "🌱 Nováčik",
       "Had – sbírej kostky": "Had – zbieraj kocky",
       "Šipky nebo WASD": "Šípky alebo WASD",
       "· sbírej kostky, narůstáš · neudeř se do sebe ani do okraje": "· zbieraj kocky, rastieš · nenaraz do seba ani do okraja",
@@ -780,6 +783,7 @@
       "neděle": "nedeľa",
     };
     var SK_PATTERNS = [
+      ["🍬 {0} / {1} do další úrovně", "🍬 {0} / {1} do ďalšej úrovne"],
       ["Ahoj, {0}!", "Ahoj, {0}!"],
       ["🧟 Zombie mód – pozor, {0}!", "🧟 Zombie mód – pozor, {0}!"],
       ["Hadi a doplňky. Máš 💎 {0}.", "Hady a doplnky. Máš 💎 {0}."],
@@ -6537,6 +6541,62 @@
       .profile-right h2 { font-size: 1rem; margin-bottom: 0.4rem; }
     }
 
+    /* ---------- Profil: úroveň, zářící rámeček, větší hlavní čísla ---------- */
+    .profile-left { position: relative; isolation: isolate; overflow: hidden; }
+    .profile-left::before {
+      content: ''; position: absolute; inset: -60%; z-index: -2;
+      background: conic-gradient(from 0deg, #ffd23f, #ff5fa2, #00d9ff, #00ff88, #ffd23f);
+      animation: profSpin 6s linear infinite; opacity: 0.55;
+    }
+    .profile-left::after {
+      content: ''; position: absolute; inset: 2px; z-index: -1; border-radius: 18px;
+      background: radial-gradient(circle at 50% 25%, #23203a, #0e0e18 70%);
+    }
+    @keyframes profSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .profile-left::before { animation: none; } }
+    .profile-level {
+      display: flex; align-items: center; gap: 0.7rem; width: min(100%, 320px);
+      margin-top: 0.35rem; padding: 0.5rem 0.7rem; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .profile-level[hidden] { display: none; }
+    .pl-badge {
+      flex: none; width: 54px; height: 54px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd23f 40%, #c98a00);
+      box-shadow: 0 0 16px rgba(255, 210, 63, 0.55), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+      color: #3a2500;
+    }
+    .pl-num { font-size: 1.35rem; font-weight: 900; line-height: 1; }
+    .pl-lbl { font-size: 0.52rem; font-weight: 900; letter-spacing: 0.04em; }
+    .pl-info { flex: 1; min-width: 0; text-align: left; }
+    .pl-title { font-weight: 900; font-size: 0.95rem; color: #ffd23f; }
+    .pl-bar { height: 9px; margin: 5px 0 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .pl-bar i {
+      display: block; height: 100%; width: 0; border-radius: 99px;
+      background: linear-gradient(90deg, #00ff88, #00d9ff, #c45cff);
+      box-shadow: 0 0 10px rgba(0, 217, 255, 0.6); transition: width 0.9s cubic-bezier(.2, .8, .2, 1);
+    }
+    .pl-next { font-size: 0.68rem; color: #9aa0b4; }
+    .profile-stat:nth-child(-n+3) { padding-top: 0.75rem; padding-bottom: 0.7rem; }
+    .profile-stat:nth-child(-n+3) .v { font-size: 1.6rem; text-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent); }
+    .profile-stat::after {
+      content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      transform: skewX(-15deg); animation: profShine 5s ease-in-out infinite; animation-delay: inherit;
+    }
+    @keyframes profShine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+    @media (max-height: 500px), (max-width: 640px) {
+      .profile-level { padding: 0.3rem 0.5rem; gap: 0.5rem; margin-top: 0.2rem; }
+      .pl-badge { width: 40px; height: 40px; }
+      .pl-num { font-size: 1rem; }
+      .pl-lbl { font-size: 0.4rem; }
+      .pl-title { font-size: 0.75rem; }
+      .pl-bar { height: 6px; margin: 3px 0 2px; }
+      .pl-next { font-size: 0.58rem; }
+      .profile-stat:nth-child(-n+3) .v { font-size: 1.15rem; }
+    }
+
     /* ---------- Výběr jazyka ---------- */
     .lang-pick { display: flex; gap: 8px; justify-content: center; margin: 0 0 0.9rem; }
     .lang-pick[hidden] { display: none; }
@@ -6760,6 +6820,14 @@
             <canvas id="profileCanvas" width="380" height="200"></canvas>
             <div class="profile-name" id="profileName">—</div>
             <div class="profile-rank" id="profileRank"></div>
+            <div class="profile-level" id="profileLevel" hidden>
+              <div class="pl-badge"><span class="pl-num" id="plNum">1</span><span class="pl-lbl">ÚROVEŇ</span></div>
+              <div class="pl-info">
+                <div class="pl-title" id="plTitle"></div>
+                <div class="pl-bar"><i id="plBar"></i></div>
+                <div class="pl-next" id="plNext"></div>
+              </div>
+            </div>
             <div class="profile-acc" id="profileAcc"></div>
           </div>
           <div class="profile-right">
@@ -14440,6 +14508,24 @@
           stat('🧟', 'Zabito zombie', fmtN(cc.zombie), '#9be36b'),
           stat('🥇', 'Výhry (více hráčů)', fmtN(cc.vyhry), '#ff9f1c'),
         ].join('');
+        // Úroveň hráče podle snědených kostek: na úroveň n je potřeba 25·n·(n−1) kostek
+        const lvlBox = document.getElementById('profileLevel');
+        const eaten = Number(cc.kostky);
+        if (cc.kostky == null || !Number.isFinite(eaten)) {
+          lvlBox.hidden = true;
+        } else {
+          const need = (n) => 25 * n * (n - 1);
+          let lv = 1;
+          while (need(lv + 1) <= eaten && lv < 999) lv++;
+          const from = need(lv), to = need(lv + 1);
+          lvlBox.hidden = false;
+          document.getElementById('plNum').textContent = lv;
+          document.getElementById('plTitle').textContent = lv >= 30 ? '👑 Hadí legenda' : lv >= 20 ? '🔥 Hadí mistr' : lv >= 10 ? '⚡ Lovec kostek' : lv >= 5 ? '🐍 Šikovný had' : '🌱 Nováček';
+          document.getElementById('plNext').textContent = `🍬 ${fmtN(eaten - from)} / ${fmtN(to - from)} do další úrovně`;
+          const bar = document.getElementById('plBar');
+          bar.style.width = '0';
+          requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = `${Math.min(100, ((eaten - from) / (to - from)) * 100)}%`; }));
+        }
         document.getElementById('profileNote').textContent = me ? 'Tohle je tvůj profil – takhle tě vidí ostatní.' : '';
         badgeOwner = d.name;
         if (me && !loading) checkBadgeRewards({ bestScore: d.bestScore, top1: d.rank === 1 ? 1 : 0, friends: d.friends });
