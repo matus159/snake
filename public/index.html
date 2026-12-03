@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.10">
+  <meta name="snake-version" content="2.0.11">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -307,6 +307,11 @@
       'Vítej ve hře Had! Tady vybíráš, jak chceš hrát. <b>Hra pro jednoho hráče</b> – hraješ sám, sbíráš kostky a diamanty. <b>Hra pro více hráčů</b> – hraješ s kamarády, kdo vydrží nejdéle, vyhraje. Začni: klikni na <b>Hra pro jednoho hráče</b>.': 'Welcome to Snake! Here you choose how to play. <b>Single player</b> – you play alone and collect cubes and diamonds. <b>Multiplayer</b> – you play with friends, whoever lasts longest wins. Start: click <b>Single player</b>.',
       'Za <b>5 bodů</b> dostaneš <b>1 💎</b> – počet vidíš u diamantu. Sněz ještě pár kostek!': 'For <b>5 points</b> you get <b>1 💎</b> – you can see the count next to the diamond. Eat a few more cubes!',
       '<b>Esc</b> vlevo nahoře': '<b>Esc</b> at the top left',
+      'Zmáčkni <b>Esc</b> – hra se pozastaví.': 'Press <b>Esc</b> – the game pauses.',
+      'Zmáčkni <b>Esc</b> vlevo nahoře – hra se pozastaví.': 'Press <b>Esc</b> at the top left – the game pauses.',
+      'Zmáčkni <b>Esc</b> a hraj dál.': 'Press <b>Esc</b> and keep playing.',
+      'Zmáčkni <b>Esc</b> vlevo nahoře a hraj dál.': 'Press <b>Esc</b> at the top left and keep playing.',
+      'Au! Nenaraž do zdi ani do sebe. Zatoč a hraj dál.': 'Ouch! Don’t hit the wall or yourself. Turn and keep playing.',
       '1) Hra běží na <strong>Cloudflare</strong><br>2) Kamarád otevře <strong>stejnou adresu</strong> v prohlížeči<br>3) Každý zadá jiné jméno → <strong>Začít hru</strong> (jde i sám pro test)': '1) The game runs on <strong>Cloudflare</strong><br>2) Your friend opens <strong>the same address</strong> in a browser<br>3) Everyone enters a different name → <strong>Start game</strong> (works alone for testing too)',
     };
 
@@ -8928,11 +8933,15 @@
         }
         if (show) {
           const html = tutorialCrashText || step.text;
-          if (tutHintText.innerHTML !== html) tutHintText.innerHTML = html;
+          const key = (window.snakeLang ? window.snakeLang() : 'cs') + '|' + html;
+          if (tutHintText.dataset.k !== key) { tutHintText.dataset.k = key; tutHintText.innerHTML = html; }
         }
         tutHint.classList.toggle('visible', show);
         tutHint.classList.toggle('bottom', !!step && ['menu', 'name', 'start', 'pause'].includes(step.where));
       }
+
+      // po přepnutí jazyka hned přepsat bublinu návodu
+      document.addEventListener('snake-lang', () => { delete tutHintText.dataset.k; updateTutorialHint(); });
 
       function finishTutorial() {
         tutorialPending = false;
