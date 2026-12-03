@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.7">
+  <meta name="snake-version" content="2.0.8">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -173,6 +173,7 @@
       'ℹ️ Z každé kategorie (🎩 hlava, 😎 obličej, 👅 pusa, 🧣 krk, ✨ stopa, 🏷️ jméno) můžeš mít nasazenou': 'ℹ️ From each category (🎩 head, 😎 face, 👅 mouth, 🧣 neck, ✨ trail, 🏷️ name) you can wear',
       '1 věc': '1 item',
       'Vyhodit hráče': 'Kick player', 'Důvod': 'Reason', 'Skóre:': 'Score:', 'Minuty': 'Minutes', 'Sekundy': 'Seconds',
+      'TY': 'YOU', '(ty)': '(you)', ' (ty)': ' (you)',
       'hráč': 'player', 'hráči': 'players', 'hráčů': 'players', 'neděle': 'Sunday',
     };
     // Texty s čísly nebo jmény ({0}, {1} … se doplní)
@@ -4310,6 +4311,7 @@
       font-size: 0.95em;
     }
     .lb-pod.mine .lb-pod-name::after { content: ' (ty)'; color: #00ff88; font-size: 0.75em; }
+    html[lang=en] .lb-pod.mine .lb-pod-name::after { content: ' (you)'; }
     .lb-pod-val { font-weight: 900; color: #00d9ff; font-size: 0.9em; white-space: nowrap; }
     .lb-pod-step {
       position: relative;
