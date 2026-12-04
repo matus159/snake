@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.19">
+  <meta name="snake-version" content="2.0.20">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -13177,6 +13177,27 @@
         } catch {}
       }
 
+      // Jemné pípnutí (např. pozvánka do hry) – vyrobené v kódu, žádný soubor
+      function playPip() {
+        if (!soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const t = ctx.currentTime + 0.02;
+          [[880, 0], [1320, 0.12]].forEach(([f, d]) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t + d);
+            g.gain.exponentialRampToValueAtTime(0.12, t + d + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.14);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(t + d); o.stop(t + d + 0.16);
+          });
+        } catch {}
+      }
+
       function updateSoundBtn() {
         soundBtn.textContent = soundOn ? '🔊' : '🔇';
         soundBtn.setAttribute('aria-label', soundOn ? 'Vypnout zvuk' : 'Zapnout zvuk');
@@ -15155,6 +15176,7 @@
           const seq = ++friendNoticeSeq;
           friendInviteFrom = n.name;
           friendNoticeText.textContent = `🎮 ${n.name} tě zve do hry!`;
+          playPip();
           yes.hidden = false;
           no.textContent = 'Ne';
           // když na ni nikdo neklikne, po chvíli zmizí (ať nepřekáží ve hře)
