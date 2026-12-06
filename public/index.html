@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.20">
+  <meta name="snake-version" content="2.0.21">
   <title>Had – sbírej kostky</title>
   <script>
     // ---------- Výběr jazyka (čeština / angličtina) ----------
@@ -17,7 +17,7 @@
       if (lang !== 'en' && lang !== 'sk') lang = 'cs';
     // Přesné texty (čeština → angličtina)
     var EN = {
-      'ÚROVEŇ': 'LEVEL', '👑 Hadí legenda': '👑 Snake legend', '🔥 Hadí mistr': '🔥 Snake master', '⚡ Lovec kostek': '⚡ Cube hunter', '🐍 Šikovný had': '🐍 Skilled snake', '🌱 Nováček': '🌱 Beginner',
+      'ÚROVEŇ': 'LEVEL', '🎟️ Hadí pass': '🎟️ Snake Pass', 'Hadí pass': 'Snake Pass', 'Vyzvedni!': 'Claim!', '⏳ Poslední den sezóny!': '⏳ Last day of the season!', 'Každých 20 snědených kostek = další úroveň. Každý měsíc začíná nová sezóna.': 'Every 20 cubes eaten = next level. A new season starts every month.', '🏁 Máš všech 30 úrovní! Nová sezóna začne 1. dne v měsíci.': '🏁 You have all 30 levels! A new season starts on the 1st of the month.', 'Sněz kostky, postupuj úrovněmi a vyzvedni si odměny.': 'Eat cubes, level up and claim rewards.', '👑 Hadí legenda': '👑 Snake legend', '🔥 Hadí mistr': '🔥 Snake master', '⚡ Lovec kostek': '⚡ Cube hunter', '🐍 Šikovný had': '🐍 Skilled snake', '🌱 Nováček': '🌱 Beginner',
       'Had – sbírej kostky': 'Snake – collect cubes',
       'Šipky nebo WASD': 'Arrows or WASD',
       '· sbírej kostky, narůstáš · neudeř se do sebe ani do okraje': '· collect cubes, grow · don’t hit yourself or the edge',
@@ -194,6 +194,13 @@
       ['Splň všechny {0} úkoly', 'Complete all {0} quests'],
       ['{0} · zombie mód dnes nejde', '{0} · zombie mode is closed today'],
       ['✅ Úkol splněn! {0}', '✅ Quest done! {0}'],
+      ['Vyzvednout vše ({0})', 'Claim all ({0})'],
+      ['⏳ Konec sezóny za {0} dní', '⏳ Season ends in {0} days'],
+      ['⏳ Konec sezóny za {0} dny', '⏳ Season ends in {0} days'],
+      ['🎟️ Pass: úroveň {0}! Vyzvedni si odměnu v menu.', '🎟️ Pass: level {0}! Claim your reward in the menu.'],
+      ['🎁 Dostáváš: {0}', '🎁 You get: {0}'],
+      ['Úroveň {0} / 30 · {1} k vyzvednutí 🎁', 'Level {0} / 30 · {1} to claim 🎁'],
+      ['Úroveň {0} / 30 · sněz kostky a postupuj dál', 'Level {0} / 30 · eat cubes to level up'],
       ['🎁 Všechny úkoly splněné! +{0} 💎', '🎁 All quests done! +{0} 💎'],
       ['Nový odznak! {0}', 'New badge! {0}'],
       ['🏅 Nový odznak: {0}', '🏅 New badge: {0}'],
@@ -321,7 +328,7 @@
 
     // ---------- Slovenčina (čeština → slovenčina) ----------
     var SK = {
-      "ÚROVEŇ": "ÚROVEŇ", "👑 Hadí legenda": "👑 Hadia legenda", "🔥 Hadí mistr": "🔥 Hadí majster", "⚡ Lovec kostek": "⚡ Lovec kociek", "🐍 Šikovný had": "🐍 Šikovný had", "🌱 Nováček": "🌱 Nováčik",
+      "ÚROVEŇ": "ÚROVEŇ", "🎟️ Hadí pass": "🎟️ Hadí pass", "Hadí pass": "Hadí pass", "Vyzvedni!": "Vyzdvihni!", "⏳ Poslední den sezóny!": "⏳ Posledný deň sezóny!", "Každých 20 snědených kostek = další úroveň. Každý měsíc začíná nová sezóna.": "Každých 20 zjedených kociek = ďalšia úroveň. Každý mesiac začína nová sezóna.", "🏁 Máš všech 30 úrovní! Nová sezóna začne 1. dne v měsíci.": "🏁 Máš všetkých 30 úrovní! Nová sezóna začne 1. dňa v mesiaci.", "Sněz kostky, postupuj úrovněmi a vyzvedni si odměny.": "Zjedz kocky, postupuj úrovňami a vyzdvihni si odmeny.", "👑 Hadí legenda": "👑 Hadia legenda", "🔥 Hadí mistr": "🔥 Hadí majster", "⚡ Lovec kostek": "⚡ Lovec kociek", "🐍 Šikovný had": "🐍 Šikovný had", "🌱 Nováček": "🌱 Nováčik",
       "Had – sbírej kostky": "Had – zbieraj kocky",
       "Šipky nebo WASD": "Šípky alebo WASD",
       "· sbírej kostky, narůstáš · neudeř se do sebe ani do okraje": "· zbieraj kocky, rastieš · nenaraz do seba ani do okraja",
@@ -796,6 +803,13 @@
       ["Splň všechny {0} úkoly", "Splň všetky {0} úlohy"],
       ["{0} · zombie mód dnes nejde", "{0} · zombie mód dnes nejde"],
       ["✅ Úkol splněn! {0}", "✅ Úloha splnená! {0}"],
+      ["Vyzvednout vše ({0})", "Vyzdvihnúť všetko ({0})"],
+      ["⏳ Konec sezóny za {0} dní", "⏳ Koniec sezóny o {0} dní"],
+      ["⏳ Konec sezóny za {0} dny", "⏳ Koniec sezóny o {0} dni"],
+      ["🎟️ Pass: úroveň {0}! Vyzvedni si odměnu v menu.", "🎟️ Pass: úroveň {0}! Vyzdvihni si odmenu v menu."],
+      ["🎁 Dostáváš: {0}", "🎁 Dostávaš: {0}"],
+      ["Úroveň {0} / 30 · {1} k vyzvednutí 🎁", "Úroveň {0} / 30 · {1} na vyzdvihnutie 🎁"],
+      ["Úroveň {0} / 30 · sněz kostky a postupuj dál", "Úroveň {0} / 30 · zjedz kocky a postupuj ďalej"],
       ["🎁 Všechny úkoly splněné! +{0} 💎", "🎁 Všetky úlohy splnené! +{0} 💎"],
       ["Nový odznak! {0}", "Nový odznak! {0}"],
       ["🏅 Nový odznak: {0}", "🏅 Nový odznak: {0}"],
@@ -6145,6 +6159,74 @@
       white-space: nowrap;
     }
     .daily-task.done .daily-rew { background: rgba(0, 255, 136, 0.15); border-color: #00ff88; color: #00ff88 !important; }
+
+    /* ---------- Hadí pass ---------- */
+    .pass-box {
+      width: min(820px, 94%);
+      max-height: calc(100% - 90px);
+      overflow-y: auto;
+      text-align: center;
+      padding: 0.6rem 1rem 0.9rem;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(40, 20, 80, 0.75), rgba(8, 20, 40, 0.75));
+      border: 2px solid rgba(179, 136, 255, 0.55);
+      box-shadow: 0 0 40px rgba(179, 136, 255, 0.25), inset 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+    .pass-box h2 { margin: 0; color: #d6b8ff; font-size: 1.6rem; text-shadow: 0 0 16px rgba(179, 136, 255, 0.8); }
+    .pass-sub { margin: 0.15rem 0 0.6rem; color: #ffb35c !important; font-weight: 800; font-size: 0.85rem; }
+    .pass-head { display: flex; align-items: center; gap: 12px; margin-bottom: 0.6rem; }
+    .pass-lvl {
+      flex: none; width: 66px; height: 66px; border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #b388ff, #00d9ff);
+      box-shadow: 0 0 22px rgba(179, 136, 255, 0.7);
+      color: #0a0a12 !important; font-weight: 900; line-height: 1;
+    }
+    .pass-lvl b { font-size: 1.7rem; color: #0a0a12 !important; }
+    .pass-lvl small { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.5px; color: #0a0a12 !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; margin-top: 3px; }
+    .pass-lvl b { text-shadow: none !important; }
+    .pass-prog { flex: 1; min-width: 0; text-align: left; }
+    .pass-bar { height: 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .pass-bar i { display: block; height: 100%; background: linear-gradient(90deg, #b388ff, #00d9ff, #00ff88); transition: width 0.5s; }
+    .pass-cnt { font-size: 0.8rem; color: #c9d3f0 !important; margin-top: 5px; font-weight: 700; }
+    .pass-claim-all { margin: 0 0 0.6rem; }
+    .pass-claim-all[hidden] { display: none; }
+    .pass-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+    .pass-tile {
+      position: relative; padding: 6px 2px 5px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: inherit; color: inherit; cursor: default;
+    }
+    .pass-tile .pt-n { font-size: 0.65rem; font-weight: 900; color: #9aa0b4 !important; }
+    .pass-tile .pt-i { font-size: 1.5rem; line-height: 1.1; }
+    .pass-tile .pt-t { font-size: 0.62rem; font-weight: 900; color: #7fe9ff !important; white-space: nowrap; }
+    .pass-tile.locked { opacity: 0.45; }
+    .pass-tile.locked .pt-i { filter: grayscale(0.7); }
+    .pass-tile.ready {
+      cursor: pointer; border-color: #ffd23f;
+      background: rgba(255, 210, 63, 0.15);
+      box-shadow: 0 0 16px rgba(255, 210, 63, 0.55);
+      animation: passPulse 1.1s ease-in-out infinite;
+    }
+    .pass-tile.ready .pt-t { color: #ffd23f !important; }
+    .pass-tile.got { border-color: rgba(0, 255, 136, 0.6); background: rgba(0, 255, 136, 0.08); }
+    .pass-tile.got::after { content: '✔'; position: absolute; top: 2px; right: 6px; color: #00ff88; font-weight: 900; font-size: 0.8rem; }
+    .pass-tile.big { border-width: 3px; }
+    .pass-tile.big:not(.got) { background: linear-gradient(135deg, rgba(255, 210, 63, 0.18), rgba(179, 136, 255, 0.18)); }
+    .pass-tile.just { animation: passPop 0.5s ease-out; }
+    @keyframes passPulse { 50% { transform: scale(1.06); } }
+    @keyframes passPop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+    .pass-help { margin: 0.6rem 0 0; font-size: 0.78rem; color: #9aa0b4 !important; }
+    .pass-msg { min-height: 1.2em; margin: 0.4rem 0 0; font-weight: 900; color: #00ff88 !important; }
+    @media (max-height: 520px) {
+      .pass-box { max-height: calc(100% - 20px); padding: 0.4rem 0.8rem; }
+      .pass-grid { grid-template-columns: repeat(10, 1fr); gap: 5px; }
+      .pass-tile .pt-i { font-size: 1.15rem; }
+      .pass-lvl { width: 52px; height: 52px; }
+      .pass-lvl b { font-size: 1.3rem; }
+    }
+    @media (max-width: 560px) { .pass-grid { grid-template-columns: repeat(5, 1fr); } }
     @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
       .daily-btn { top: 74px; right: 6px; }
       .daily-box { max-height: calc(100% - 20px); font-size: 0.9rem; }
@@ -6350,7 +6432,7 @@
     .cm-left {
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: safe center;
       gap: 2px;
       padding: 18px 22px;
       background: linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
@@ -6374,7 +6456,7 @@
       align-items: center;
       gap: 12px;
       width: 100%;
-      padding: 9px 14px;
+      padding: 7px 14px;
       border: none;
       border-radius: 12px;
       background: none;
@@ -6757,6 +6839,7 @@
         <button type="button" class="btn btn-small transfer-btn" id="transferBtn">Přenos</button>
         <button type="button" class="btn btn-small menu-shop-btn" id="menuShopBtn">🛒 Obchod</button>
         <button type="button" class="btn btn-small advent-btn" id="adventBtn" hidden>🎄 Adventní kalendář<span class="advent-dot" id="adventDot" hidden></span></button>
+        <button type="button" class="btn btn-small advent-btn" id="passBtn" hidden>🎟️ Hadí pass</button>
         <div class="mode-select-wrap">
           <p id="modeSelectGreeting">Hráč: <span>—</span></p>
           <button type="button" class="btn btn-small" id="changeNameModeBtn">Změnit jméno</button>
@@ -6807,6 +6890,24 @@
           <div id="dailyList"></div>
         </div>
         <button type="button" class="btn leaderboard-back" id="dailyBackBtn">Zpět</button>
+      </div>
+      <div id="passOverlay" class="overlay">
+        <div class="pass-box">
+          <h2>🎟️ Hadí pass</h2>
+          <p class="pass-sub" id="passTimer"></p>
+          <div class="pass-head">
+            <div class="pass-lvl"><b id="passLvl">0</b><small>ÚROVEŇ</small></div>
+            <div class="pass-prog">
+              <div class="pass-bar"><i id="passBar"></i></div>
+              <div class="pass-cnt" id="passCnt"></div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-small pass-claim-all" id="passClaimAll" hidden></button>
+          <div class="pass-grid" id="passGrid"></div>
+          <p class="pass-msg" id="passMsg"></p>
+          <p class="pass-help">Každých 20 snědených kostek = další úroveň. Každý měsíc začíná nová sezóna.</p>
+        </div>
+        <button type="button" class="btn leaderboard-back" id="passBackBtn">Zpět</button>
       </div>
       <div id="leaderboardOverlay" class="overlay">
         <div class="leaderboard-box">
@@ -8327,6 +8428,8 @@
         const p = { diamanty, wardrobe: [...wardrobe], equippedSkin, weekendWheelSpinDate, advent: [...adventOpened], freeEggs, freeSpins, acc: [...accOwned], accOn: { ...accOn }, accLvl: { ...accLvl }, cnt: { ...cnt }, badgeRew: { ...badgeRew } };
         const daily = dailyStoreRead(getProfileId(playerName));
         if (daily) p.daily = daily;
+        const pass = passStoreRead(getProfileId(playerName));
+        if (pass) p.pass = pass;
         return p;
       }
 
@@ -8342,6 +8445,26 @@
           all[id] = d;
           localStorage.setItem('snake-daily', JSON.stringify(all));
         } catch {}
+      }
+      // Hadí pass (postup v sezóně) – uložený zvlášť v 'snake-pass', na server jde s postupem.
+      function passStoreRead(id) {
+        if (!id) return null;
+        try { return (JSON.parse(localStorage.getItem('snake-pass') || '{}') || {})[id] || null; } catch { return null; }
+      }
+      function passStoreWrite(id, d) {
+        if (!id) return;
+        try {
+          const all = JSON.parse(localStorage.getItem('snake-pass') || '{}') || {};
+          all[id] = d;
+          localStorage.setItem('snake-pass', JSON.stringify(all));
+        } catch {}
+      }
+      // Spojit pass ze dvou zařízení: novější sezóna vyhraje, stejná = víc kostek a vyzvednuté z obou.
+      function mergePass(a, b) {
+        if (!a || !a.s) return b && b.s ? b : (a || null);
+        if (!b || !b.s) return a;
+        if (a.s !== b.s) return a.s > b.s ? a : b;
+        return { s: a.s, k: Math.max(a.k || 0, b.k || 0), got: [...new Set([...(a.got || []), ...(b.got || [])])].sort((x, y) => x - y) };
       }
       // Spojit denní úkoly ze dvou zařízení: novější den vyhraje, stejný den = postup a splněné z obou.
       function mergeDaily(a, b) {
@@ -8404,7 +8527,8 @@
           && JSON.stringify(sortedObj(a.accLvl)) === JSON.stringify(sortedObj(b.accLvl))
           && JSON.stringify(sortedObj(a.cnt)) === JSON.stringify(sortedObj(b.cnt))
           && JSON.stringify(sortedObj(a.badgeRew)) === JSON.stringify(sortedObj(b.badgeRew))
-          && JSON.stringify(a.daily || null) === JSON.stringify(b.daily || null);
+          && JSON.stringify(a.daily || null) === JSON.stringify(b.daily || null)
+          && JSON.stringify(a.pass || null) === JSON.stringify(b.pass || null);
       }
 
       // vylepšení doplňků z obou stran – vyšší hvězdy vyhrají
@@ -8466,6 +8590,7 @@
             cnt: maxCnt(local.cnt, server.cnt),
             badgeRew: maxLevels(local.badgeRew, server.badgeRew),
             daily: mergeDaily(local.daily, server.daily),
+            pass: mergePass(local.pass, server.pass),
           },
           upload: true,
         };
@@ -8504,10 +8629,11 @@
           }
         }
         const profiles = readProfiles();
-        const { daily: serverDaily, ...progressNoDaily } = progress;
+        const { daily: serverDaily, pass: serverPass, ...progressNoDaily } = progress;
         profiles[id] = { ...defaultProfile(), ...progressNoDaily };
         writeProfiles(profiles);
         if (serverDaily) dailyStoreWrite(id, serverDaily);
+        if (serverPass) passStoreWrite(id, serverPass);
         lastUploadedProgress = keepRestored ? '' : JSON.stringify(progress);
         loadPlayerProfile();
         refreshCurrencyUI();
@@ -8686,6 +8812,8 @@
         // denní úkoly: stejný účet = spojit, jiný účet = jen jeho
         const transferDaily = mergeDaily(sameAccount ? dailyStoreRead(id) : null, data.progress.daily || null);
         if (transferDaily) dailyStoreWrite(id, transferDaily);
+        const transferPass = mergePass(sameAccount ? passStoreRead(id) : null, data.progress.pass || null);
+        if (transferPass) passStoreWrite(id, transferPass);
         loadPlayerProfile();
         refreshCurrencyUI();
         renderWardrobeSkins();
@@ -10789,6 +10917,7 @@
           spawnOneKostka();
           cnt.kostky++;
           dailyEvent('kostka');
+          passAddKostka();
           if (eaten.taco) dailyEvent('taco');
           tutorialOnEat();
         } else {
@@ -10983,6 +11112,15 @@
               if (!d) return 'Každý den 3 nové úkoly a diamanty za ně.';
               const done = d.tasks.filter((t) => d.done.includes(t)).length;
               return `Splněno ${done} / ${d.tasks.length} · nové úkoly za ${dailyTimeLeft()}`;
+            } },
+          { id: 'pass', icon: '🎟️', label: 'PASS', btn: 'passBtn', go: 'Otevřít', title: 'Hadí pass',
+            show: () => !$('passBtn').hidden,
+            badge: () => { const d = typeof getPass === 'function' ? getPass() : null; return d && passReadyCount(d) ? '!' : ''; },
+            desc: () => {
+              const d = getPass();
+              if (!d) return 'Sněz kostky, postupuj úrovněmi a vyzvedni si odměny.';
+              const r = passReadyCount(d);
+              return r ? `Úroveň ${passLevel(d)} / 30 · ${r} k vyzvednutí 🎁` : `Úroveň ${passLevel(d)} / 30 · sněz kostky a postupuj dál`;
             } },
           { id: 'shop', icon: '🛒', label: 'OBCHOD', btn: 'menuShopBtn', go: 'Otevřít', title: 'Obchod', desc: () => `Hadi a doplňky. Máš 💎 ${fmt(diamanty)}.` },
           { id: 'lb', icon: '🏆', label: 'ŽEBŘÍČEK', btn: 'leaderboardBtn', go: 'Otevřít', title: 'Žebříček', desc: () => 'Kdo má nejvíc diamantů? Najdi se na stupních vítězů.' },
@@ -14930,6 +15068,160 @@
       document.getElementById('adventBackBtn').addEventListener('click', closeAdvent);
       updateAdventButton();
       setInterval(updateAdventButton, 60000);
+
+      // ===== Hadí pass =====
+      // Každý měsíc (český čas) nová sezóna. Postup = snědené kostky v sezóně, každých 20 = úroveň.
+      const PASS_LEVELS = 30;
+      const PASS_PER_LEVEL = 20;
+      const PASS_REWARDS = [
+        { dia: 20 }, { dia: 25 }, { dia: 30 }, { dia: 35 }, { spin: 1 },
+        { dia: 40 }, { dia: 45 }, { dia: 50 }, { dia: 55 }, { egg: 1 },
+        { dia: 60 }, { dia: 65 }, { dia: 70 }, { dia: 75 }, { spin: 1 },
+        { dia: 80 }, { dia: 85 }, { dia: 90 }, { dia: 95 }, { egg: 1 },
+        { dia: 100 }, { dia: 105 }, { dia: 110 }, { dia: 115 }, { spin: 1 },
+        { dia: 120 }, { dia: 125 }, { dia: 130 }, { dia: 135 }, { dia: 300, egg: 1 },
+      ];
+      function passSeason() {
+        const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' })
+          .formatToParts(new Date()).map((x) => [x.type, x.value]));
+        return { id: `${p.year}-${p.month}`, y: +p.year, m: +p.month, d: +p.day };
+      }
+      function getPass() {
+        const id = getProfileId(playerName);
+        if (!id) return null;
+        const s = passSeason().id;
+        let d = passStoreRead(id);
+        if (!d || d.s !== s) {
+          d = { s, k: 0, got: [] };
+          passStoreWrite(id, d);
+        }
+        return d;
+      }
+      function passLevel(d) { return Math.min(PASS_LEVELS, Math.floor((d.k || 0) / PASS_PER_LEVEL)); }
+      function passReadyCount(d) {
+        const lv = passLevel(d);
+        let n = 0;
+        for (let i = 1; i <= lv; i++) if (!d.got.includes(i)) n++;
+        return n;
+      }
+      function passRewardIcon(r) { return r.dia && r.egg ? '👑' : r.egg ? '🥚' : r.spin ? '🎡' : '💎'; }
+      function passRewardShort(r) {
+        const out = [];
+        if (r.dia) out.push(`💎 ${r.dia}`);
+        if (r.egg) out.push(`🥚 ${r.egg}`);
+        if (r.spin) out.push(`🎡 ${r.spin}`);
+        return out.join(' + ');
+      }
+      function passDaysLeft() {
+        const { y, m, d } = passSeason();
+        const days = new Date(Date.UTC(y, m, 0)).getUTCDate(); // počet dní v měsíci
+        return days - d + 1;
+      }
+      function passTimerText() {
+        const n = passDaysLeft();
+        if (n <= 1) return '⏳ Poslední den sezóny!';
+        return n <= 4 ? `⏳ Konec sezóny za ${n} dny` : `⏳ Konec sezóny za ${n} dní`;
+      }
+      function passAddKostka() {
+        const d = getPass();
+        if (!d) return;
+        const before = passLevel(d);
+        d.k = (d.k || 0) + 1;
+        passStoreWrite(getProfileId(playerName), d);
+        scheduleProgressUpload();
+        const after = passLevel(d);
+        if (after > before) {
+          showPlayerNotice(`🎟️ Pass: úroveň ${after}! Vyzvedni si odměnu v menu.`);
+          updatePassButton();
+        }
+      }
+      function updatePassButton() {
+        const btn = document.getElementById('passBtn');
+        if (btn) btn.hidden = !playerName;
+      }
+      function renderPass() {
+        const d = getPass();
+        if (!d) return;
+        const lv = passLevel(d);
+        document.getElementById('passTimer').textContent = passTimerText();
+        document.getElementById('passLvl').textContent = String(lv);
+        const inLv = lv >= PASS_LEVELS ? PASS_PER_LEVEL : (d.k || 0) % PASS_PER_LEVEL;
+        document.getElementById('passBar').style.width = `${(inLv / PASS_PER_LEVEL) * 100}%`;
+        document.getElementById('passCnt').textContent = lv >= PASS_LEVELS
+          ? '🏁 Máš všech 30 úrovní! Nová sezóna začne 1. dne v měsíci.'
+          : `🍬 ${inLv} / ${PASS_PER_LEVEL} do další úrovně`;
+        const ready = passReadyCount(d);
+        const all = document.getElementById('passClaimAll');
+        all.hidden = ready < 2;
+        all.textContent = `Vyzvednout vše (${ready})`;
+        const grid = document.getElementById('passGrid');
+        grid.replaceChildren();
+        PASS_REWARDS.forEach((r, i) => {
+          const n = i + 1;
+          const st = d.got.includes(n) ? 'got' : n <= lv ? 'ready' : 'locked';
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = `pass-tile ${st}${n === PASS_LEVELS ? ' big' : ''}`;
+          tile.dataset.n = String(n);
+          tile.innerHTML = `<span class="pt-n">${n}</span><span class="pt-i">${st === 'locked' && n !== PASS_LEVELS ? '🔒' : passRewardIcon(r)}</span><span class="pt-t" data-no-tr></span>`;
+          const t = tile.querySelector('.pt-t');
+          if (st === 'ready') { t.removeAttribute('data-no-tr'); t.textContent = 'Vyzvedni!'; }
+          else t.textContent = r.dia ? `💎${r.dia}` : r.egg ? '🥚' : '🎡';
+          if (st === 'ready') tile.addEventListener('click', () => claimPass([n]));
+          else tile.disabled = st !== 'ready';
+          grid.append(tile);
+        });
+        if (window.snakeTrNow) window.snakeTrNow(document.getElementById('passOverlay'));
+      }
+      function claimPass(levels) {
+        const d = getPass();
+        if (!d) return;
+        const lv = passLevel(d);
+        const tot = { dia: 0, egg: 0, spin: 0 };
+        const done = [];
+        levels.forEach((n) => {
+          if (n < 1 || n > lv || d.got.includes(n)) return;
+          const r = PASS_REWARDS[n - 1];
+          tot.dia += r.dia || 0; tot.egg += r.egg || 0; tot.spin += r.spin || 0;
+          d.got.push(n);
+          done.push(n);
+        });
+        if (!done.length) return;
+        d.got.sort((a, b) => a - b);
+        passStoreWrite(getProfileId(playerName), d);
+        diamanty += tot.dia;
+        freeEggs += tot.egg;
+        freeSpins += tot.spin;
+        saveProgress();
+        refreshCurrencyUI();
+        renderPass();
+        done.forEach((n) => {
+          const tile = document.querySelector(`.pass-tile[data-n="${n}"]`);
+          if (tile) { tile.classList.add('just'); if (done.length <= 3) adventConfetti(tile); }
+        });
+        if (done.length > 3) adventConfetti(document.getElementById('passClaimAll'));
+        document.getElementById('passMsg').textContent = `🎁 Dostáváš: ${passRewardShort(tot)}`;
+        if (window.snakeTrNow) window.snakeTrNow(document.getElementById('passMsg'));
+        playChramst();
+      }
+      function openPass() {
+        modeSelectOverlay.classList.remove('visible');
+        document.getElementById('passOverlay').classList.add('visible');
+        document.getElementById('passMsg').textContent = '';
+        renderPass();
+      }
+      function closePass() {
+        document.getElementById('passOverlay').classList.remove('visible');
+        modeSelectOverlay.classList.add('visible');
+      }
+      document.getElementById('passBtn').addEventListener('click', openPass);
+      document.getElementById('passBackBtn').addEventListener('click', closePass);
+      document.getElementById('passClaimAll').addEventListener('click', () => {
+        const d = getPass();
+        if (d) claimPass(Array.from({ length: passLevel(d) }, (_, i) => i + 1));
+      });
+      updatePassButton();
+      setInterval(updatePassButton, 60000);
 
       // ===== Kamarádi =====
       // Kamarádský kód (veřejný) si hráči řeknou osobně; kamarádi jsou, až oba souhlasí.

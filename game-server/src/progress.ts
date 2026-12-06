@@ -23,6 +23,24 @@ export interface Progress {
   badgeRew: Record<string, number>;
   // denní úkoly: den (RRRR-MM-DD), 3 úkoly, postup, splněné, bonus za všechny, série
   daily?: Daily;
+  // Hadí pass: sezóna (RRRR-MM), snědené kostky v sezóně, vyzvednuté úrovně (1–30)
+  pass?: Pass;
+}
+
+interface Pass {
+  s: string;
+  k: number;
+  got: number[];
+}
+
+function cleanPass(raw: unknown): Pass | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const d = raw as Record<string, unknown>;
+  if (typeof d.s !== 'string' || !/^\d{4}-\d{2}$/.test(d.s)) return undefined;
+  const got = Array.isArray(d.got)
+    ? [...new Set(d.got.filter((n): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 30))].sort((a, b) => a - b)
+    : [];
+  return { s: d.s, k: Math.min(count(d.k), 1_000_000), got };
 }
 
 interface Daily {
@@ -123,6 +141,7 @@ function cleanProgress(raw: unknown): Progress {
       CNT_KEYS.map((k) => [k, count(p.cnt && typeof p.cnt === 'object' ? (p.cnt as Record<string, unknown>)[k] : 0)]),
     ),
     ...(cleanDaily(p.daily) ? { daily: cleanDaily(p.daily) } : {}),
+    ...(cleanPass(p.pass) ? { pass: cleanPass(p.pass) } : {}),
   };
 }
 
