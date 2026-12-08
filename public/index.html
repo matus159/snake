@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.21">
+  <meta name="snake-version" content="2.0.22">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -61,7 +61,7 @@
       'Hráč:': 'Player:', 'Hráč': 'Player', 'Změnit jméno': 'Change name', 'Profil': 'Profile',
       'Diamanty:': 'Diamonds:', 'Diamanty': 'Diamonds', 'diamanty': 'diamonds', 'diamantů': 'diamonds', 'bodů': 'points', 'bodů!': 'points!',
       'Zvuk': 'Sound', 'Vypnout zvuk': 'Mute', 'Zpět': 'Back', 'Zavřít': 'Close', 'Ne': 'No', 'Teď ne': 'Not now', 'Nic': 'Nothing',
-      'Načítám…': 'Loading…', 'Načítám hráče…': 'Loading players…', 'Nejde načíst': 'Can’t load', 'Nejde načíst, zkus to za chvíli.': 'Can’t load, try again in a moment.',
+      'Načítám…': 'Loading…', 'Načítám hráče…': 'Loading players…', 'Nejde načíst': 'Can’t load', 'Nejde načíst, zkus to za chvíli.': 'Can’t load, try again in a moment.', '📴 Nejsi připojený k internetu': '📴 You’re not connected to the internet', '😕 Žebříček teď nejde načíst': '😕 The leaderboard can’t load right now', 'Žebříček je na serveru. Připoj se k internetu a zkus to znovu. Hrát pro jednoho můžeš i tak!': 'The leaderboard is on the server. Connect to the internet and try again. You can still play single player!', 'Server teď neodpovídá. Zkus to za chvíli znovu.': 'The server isn’t responding. Try again in a moment.', '🔄 Zkusit znovu': '🔄 Try again',
       'Zadej jméno': 'Enter your name', 'Tvé jméno': 'Your name', 'Pokračovat ➜': 'Continue ➜', 'Pokračovat': 'Continue',
       'Tohle jméno uvidí ostatní hráči v žebříčku i ve hře.': 'Other players will see this name in the leaderboard and in the game.',
       'Zadat přenosový kód': 'Enter transfer code',
@@ -406,7 +406,7 @@
       "Načítám…": "Načítavam…",
       "Načítám hráče…": "Načítavam hráčov…",
       "Nejde načíst": "Nedá sa načítať",
-      "Nejde načíst, zkus to za chvíli.": "Nedá sa načítať, skús to o chvíľu.",
+      "Nejde načíst, zkus to za chvíli.": "Nedá sa načítať, skús to o chvíľu.", "📴 Nejsi připojený k internetu": "📴 Nie si pripojený na internet", "😕 Žebříček teď nejde načíst": "😕 Rebríček sa teraz nedá načítať", "Žebříček je na serveru. Připoj se k internetu a zkus to znovu. Hrát pro jednoho můžeš i tak!": "Rebríček je na serveri. Pripoj sa na internet a skús to znova. Hrať pre jedného môžeš aj tak!", "Server teď neodpovídá. Zkus to za chvíli znovu.": "Server teraz neodpovedá. Skús to o chvíľu znova.", "🔄 Zkusit znovu": "🔄 Skúsiť znova",
       "Zadej jméno": "Zadaj meno",
       "Tvé jméno": "Tvoje meno",
       "Pokračovat ➜": "Pokračovať ➜",
@@ -4920,6 +4920,24 @@
       transform: translateX(4px);
     }
 
+    .leaderboard-box ol li.lb-offline {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 6px 4px; text-align: center; background: none; border: none; cursor: default; animation: none;
+    }
+    .leaderboard-box ol li.lb-offline:hover { transform: none; background: none; }
+    .lb-off-svg { width: min(300px, 80%); height: auto; }
+    .lb-offline b { font-size: 1.05rem; color: #ffd23f !important; }
+    .lb-offline span { font-size: 0.82rem; color: #c9d3f0 !important; max-width: 420px; }
+    .lb-retry { margin-top: 6px; }
+    .lb-off-plug { animation: lbPlug 1.6s ease-in-out infinite; }
+    .lb-off-spark { animation: lbSpark 1.6s ease-in-out infinite; }
+    .lb-off-snake { animation: lbSad 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 10% 50%; }
+    .lb-off-tear { animation: lbTear 2.4s ease-in infinite; }
+    @keyframes lbPlug { 50% { transform: translateX(-8px); } }
+    @keyframes lbSpark { 0%, 40% { opacity: 0; } 55% { opacity: 1; } 80%, 100% { opacity: 0; } }
+    @keyframes lbSad { 50% { transform: rotate(-3deg) translateY(2px); } }
+    @keyframes lbTear { 0%, 30% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+
     .leaderboard-box ol li.lb-empty {
       background: none;
       border: none;
@@ -8867,6 +8885,29 @@
       const leaderboardList = document.getElementById('leaderboardList');
       const leaderboardOverlay = document.getElementById('leaderboardOverlay');
 
+      // Smutný had s vytaženou zástrčkou (když žebříček nejde načíst)
+      const LB_OFFLINE_SVG = `<svg class="lb-off-svg" viewBox="0 0 320 150" aria-hidden="true">
+        <g><rect x="262" y="40" width="46" height="70" rx="10" fill="#2a2f45" stroke="#00d9ff" stroke-width="3"/>
+          <rect x="276" y="62" width="6" height="14" rx="2" fill="#0a0a12"/><rect x="288" y="62" width="6" height="14" rx="2" fill="#0a0a12"/></g>
+        <g class="lb-off-spark" stroke="#ffd23f" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M240 50 l8 -8"/><path d="M244 75 h10"/><path d="M240 100 l8 8"/></g>
+        <path d="M156 75 C172 75 182 75 200 75" stroke="#3ad6c0" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <g class="lb-off-plug"><rect x="196" y="58" width="30" height="34" rx="6" fill="#9aa0b4"/>
+          <rect x="226" y="63" width="12" height="6" rx="2" fill="#c9cde0"/><rect x="226" y="81" width="12" height="6" rx="2" fill="#c9cde0"/></g>
+        <g class="lb-off-snake">
+          <rect x="128" y="61" width="30" height="28" rx="7" fill="#3ad6c0"/>
+          <rect x="96" y="61" width="30" height="28" rx="7" fill="#5fe39c"/>
+          <rect x="64" y="61" width="30" height="28" rx="7" fill="#8cf07a"/>
+          <rect x="16" y="50" width="46" height="46" rx="11" fill="#b4ff58"/>
+          <circle cx="30" cy="68" r="4.5" fill="#0a0a12"/><circle cx="48" cy="68" r="4.5" fill="#0a0a12"/>
+          <path d="M30 87 Q39 80 48 87" stroke="#0a0a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path class="lb-off-tear" d="M50 74 q3 5 0 8 q-3 -3 0 -8z" fill="#7fe9ff"/>
+        </g>
+      </svg>`;
+      window.addEventListener('online', () => {
+        if (leaderboardOverlay.classList.contains('visible') && leaderboardList.querySelector('.lb-offline')) loadLeaderboard();
+      });
+
       function openLeaderboard() {
         modeSelectOverlay.classList.remove('visible');
         leaderboardOverlay.classList.add('visible');
@@ -8892,7 +8933,7 @@
           try { await reportPlayerName(); } catch {}
         }
         try {
-          const res = await fetch('/api/hra/leaderboard', { cache: 'no-store' });
+          const res = await fetch('/api/hra/leaderboard', { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });
           players = (await res.json()).players;
         } catch {
           players = null;
@@ -8907,10 +8948,26 @@
           }
         }
         leaderboardList.replaceChildren();
-        if (!Array.isArray(players) || !players.length) {
+        if (!Array.isArray(players)) {
+          // Data se nepodařilo přečíst (bez internetu nebo server neodpovídá) – obrázek a „Zkusit znovu“.
+          const li = document.createElement('li');
+          li.className = 'lb-offline';
+          const offline = navigator.onLine === false;
+          li.innerHTML = `${LB_OFFLINE_SVG}<b></b><span></span><button type="button" class="btn btn-small lb-retry"></button>`;
+          li.querySelector('b').textContent = offline ? '📴 Nejsi připojený k internetu' : '😕 Žebříček teď nejde načíst';
+          li.querySelector('span').textContent = offline
+            ? 'Žebříček je na serveru. Připoj se k internetu a zkus to znovu. Hrát pro jednoho můžeš i tak!'
+            : 'Server teď neodpovídá. Zkus to za chvíli znovu.';
+          li.querySelector('button').textContent = '🔄 Zkusit znovu';
+          li.querySelector('button').addEventListener('click', loadLeaderboard);
+          leaderboardList.append(li);
+          if (window.snakeTrNow) window.snakeTrNow(li);
+          return;
+        }
+        if (!players.length) {
           const li = document.createElement('li');
           li.className = 'lb-empty';
-          li.textContent = players ? 'Zatím nikdo' : 'Nejde načíst';
+          li.textContent = 'Zatím nikdo';
           leaderboardList.append(li);
           return;
         }
