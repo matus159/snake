@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.22">
+  <meta name="snake-version" content="2.0.23">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -67,7 +67,7 @@
       'Zadat přenosový kód': 'Enter transfer code',
       'Připraven?': 'Ready?', 'Začít hru': 'Start game', 'Stiskni mezerník nebo klikni na tlačítko': 'Press space or click the button', 'Klepni na tlačítko': 'Tap the button',
       'Pauza': 'Pause', 'Ukončit hru': 'Quit game', 'Vrátit do hlavní nabídky': 'Back to main menu',
-      'Konec hry': 'Game over', 'Hrát znovu': 'Play again', 'Hlavní nabídka': 'Main menu', 'Hrát': 'Play',
+      'Konec hry': 'Game over', '🍬 KOSTKY': '🍬 CUBES', '⭐ BODY': '⭐ POINTS', '💎 DIAMANTY': '💎 DIAMONDS', '🐍 DÉLKA': '🐍 LENGTH', '🏆 NOVÝ REKORD!': '🏆 NEW RECORD!', '🔥 Super hra!': '🔥 Great game!', '👍 Dobrá hra!': '👍 Good game!', '💪 Příště to bude lepší!': '💪 You’ll do better next time!', 'Hrát znovu': 'Play again', 'Hlavní nabídka': 'Main menu', 'Hrát': 'Play',
       '🎉 Nový rekord:': '🎉 New record:', '📤 Sdílet rekord': '📤 Share record', '📤 Sdílet odznak': '📤 Share badge', '📤 Sdílet doplněk': '📤 Share accessory', '📤 Sdílet': '📤 Share',
       '✅ Zkopírováno – vlož to kamarádovi do zprávy.': '✅ Copied – paste it into a message to your friend.',
       'Překonáš mě?': 'Can you beat me?', 'Máš ho taky?': 'Do you have it too?', 'Zvládneš to taky?': 'Can you do it too?',
@@ -420,7 +420,7 @@
       "Pauza": "Pauza",
       "Ukončit hru": "Ukončiť hru",
       "Vrátit do hlavní nabídky": "Vrátiť do hlavnej ponuky",
-      "Konec hry": "Koniec hry",
+      "Konec hry": "Koniec hry", "🍬 KOSTKY": "🍬 KOCKY", "⭐ BODY": "⭐ BODY", "💎 DIAMANTY": "💎 DIAMANTY", "🐍 DÉLKA": "🐍 DĹŽKA", "🏆 NOVÝ REKORD!": "🏆 NOVÝ REKORD!", "🔥 Super hra!": "🔥 Super hra!", "👍 Dobrá hra!": "👍 Dobrá hra!", "💪 Příště to bude lepší!": "💪 Nabudúce to bude lepšie!",
       "Hrát znovu": "Hrať znova",
       "Hlavní nabídka": "Hlavná ponuka",
       "Hrát": "Hrať",
@@ -2834,6 +2834,47 @@
       .profile-stat .v {
         font-size: 0.95rem;
       }
+    }
+
+    /* ---------- Konec hry: oslava s kartami (postupně naskakují) ---------- */
+    #gameOverOverlay.ge-on > h2, #gameOverOverlay.ge-on > p:first-of-type, #gameOverOverlay.ge-on #snakeLengthResult, #gameOverOverlay.ge-on .record-title { display: none; }
+    .ge-fx[hidden] { display: none; }
+    .ge-fx { display: flex; flex-direction: column; align-items: center; margin-bottom: 0.4rem; cursor: pointer; }
+    .ge-snake { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 58px; margin-bottom: 4px;
+      animation: geJump 0.9s cubic-bezier(.3,.7,.4,1) infinite; transform-origin: 50% 100%; }
+    .ge-snake i, .ge-snake b { display: block; width: 22px; height: 22px; border-radius: 6px; }
+    .ge-snake i:nth-child(2) { background: #b4ff58; } .ge-snake i:nth-child(3) { background: #8cf07a; }
+    .ge-snake i:nth-child(4) { background: #5fe39c; } .ge-snake i:nth-child(5) { background: #3ad6c0; }
+    .ge-snake i { animation: geWave 0.9s ease-in-out infinite; }
+    .ge-snake i:nth-child(3) { animation-delay: -0.15s; } .ge-snake i:nth-child(4) { animation-delay: -0.3s; } .ge-snake i:nth-child(5) { animation-delay: -0.45s; }
+    .ge-snake b { position: relative; width: 32px; height: 32px; border-radius: 9px; background: #00d9ff; box-shadow: 0 0 18px rgba(0,217,255,.7); }
+    .ge-snake b em { position: absolute; top: 9px; width: 8px; height: 9px; border-radius: 50%; background: #0a0a12; animation: geBlink 3s infinite; }
+    .ge-snake b em:first-child { left: 7px; } .ge-snake b em:last-child { right: 7px; }
+    .ge-crown { position: absolute; right: -2px; top: -6px; font-size: 22px; display: none; animation: geCrown 0.9s ease-in-out infinite; }
+    .ge-fx.record .ge-crown { display: block; }
+    .ge-fx.sad .ge-snake { animation: geSad 2s ease-in-out infinite; }
+    @keyframes geJump { 0%, 100% { transform: translateY(0) scale(1.08, 0.9); } 15% { transform: translateY(0) scale(1); } 45% { transform: translateY(-16px) scale(0.96, 1.05); } 75% { transform: translateY(0) scale(1.05, 0.94); } }
+    @keyframes geWave { 50% { transform: translateY(-5px); } }
+    @keyframes geBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+    @keyframes geCrown { 50% { transform: translateY(-3px) rotate(8deg); } }
+    @keyframes geSad { 50% { transform: rotate(-4deg); } }
+    .ge-title { font-size: 1.6rem; font-weight: 900; color: #ffd23f !important; text-shadow: 0 0 18px rgba(255,210,63,.6); margin: 2px 0 8px;
+      opacity: 0; transform: scale(2); }
+    .ge-title.in { animation: geTitleIn 0.45s cubic-bezier(.2,1.6,.4,1) forwards; }
+    @keyframes geTitleIn { to { opacity: 1; transform: scale(1); } }
+    .ge-cards { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .ge-card { width: 96px; border-radius: 14px; border: 3px solid var(--c); background: rgba(10,10,20,.85); overflow: hidden;
+      box-shadow: 0 0 16px color-mix(in srgb, var(--c) 45%, transparent); opacity: 0; transform: translateY(30px) scale(0.6); }
+    .ge-card.in { animation: geCardIn 0.45s cubic-bezier(.2,1.6,.4,1) forwards; }
+    @keyframes geCardIn { to { opacity: 1; transform: none; } }
+    .ge-card .gc-h { background: var(--c); color: #0a0a12 !important; font-weight: 800; font-size: 0.68rem; padding: 3px 2px; white-space: nowrap; text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+    .ge-card .gc-v { font-size: 1.35rem; font-weight: 900; padding: 6px 2px 7px; color: #fff !important; white-space: nowrap; text-align: center; }
+    .ge-card.pop .gc-v { animation: geNum 0.3s ease-out; }
+    @keyframes geNum { 50% { transform: scale(1.18); } }
+    @media (max-height: 520px) {
+      .ge-snake { height: 40px; } .ge-snake i { width: 15px; height: 15px; } .ge-snake b { width: 22px; height: 22px; }
+      .ge-snake b em { top: 6px; width: 5px; height: 6px; } .ge-crown { font-size: 16px; top: -8px; }
+      .ge-title { font-size: 1.2rem; margin: 0 0 5px; } .ge-card { width: 86px; } .ge-card .gc-h { font-size: 0.6rem; } .ge-card .gc-v { font-size: 1.05rem; padding: 3px 2px 4px; }
     }
 
     #gameOverOverlay .acc-result {
@@ -6982,6 +7023,11 @@
         <p class="badge-share-msg" id="badgeShareMsg"></p>
       </div>
       <div id="gameOverOverlay" class="overlay">
+        <div class="ge-fx" id="geFx" hidden>
+          <div class="ge-snake" id="geSnake" aria-hidden="true"><span class="ge-crown">👑</span><i></i><i></i><i></i><i></i><b><em></em><em></em></b></div>
+          <div class="ge-title" id="geTitle"></div>
+          <div class="ge-cards" id="geCards"></div>
+        </div>
         <h2>Konec hry</h2>
         <p>Diamanty: <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span id="finalDiamanty">0</span></p>
         <p id="zombieResult" hidden></p>
@@ -10149,6 +10195,7 @@
         score = 0;
         gameScore = 0;
         hueCounter = 0;
+        geStart = { dia: diamanty, kostky: cnt.kostky };
         spawnKostky();
         lastKostkaSpawn = 0;
         initZombies();
@@ -11624,6 +11671,82 @@
         refreshCurrencyUI();
         reportPlayerName();
         gameOverOverlay.classList.add('visible');
+        showGameEndFx();
+      }
+
+      // ---------- Oslava na konci hry: skákající had, nadpis a karty s čísly, které naskakují ----------
+      var geStart = { dia: 0, kostky: 0 }; // var: nastavuje se i v initGame, který může běžet dřív
+      var geTimers = [];
+      function showGameEndFx() {
+        const fx = document.getElementById('geFx');
+        geTimers.forEach(clearTimeout);
+        geTimers = [];
+        const isRecord = !document.getElementById('recordBox').hidden;
+        const cubes = Math.max(0, cnt.kostky - geStart.kostky);
+        const gained = Math.max(0, diamanty - geStart.dia);
+        const cards = [
+          { c: '#ff5ea8', h: '🍬 KOSTKY', v: cubes },
+          { c: '#ffd23f', h: '⭐ BODY', v: gameScore },
+          { c: '#00d9ff', h: '💎 DIAMANTY', v: gained, plus: true },
+          { c: '#00ff88', h: '🐍 DÉLKA', v: snake.length },
+        ];
+        let title;
+        if (isRecord) title = '🏆 NOVÝ REKORD!';
+        else if (gameScore >= 100) title = '🔥 Super hra!';
+        else if (gameScore >= 30) title = '👍 Dobrá hra!';
+        else title = '💪 Příště to bude lepší!';
+        fx.classList.toggle('record', isRecord);
+        fx.classList.toggle('sad', !isRecord && gameScore < 30);
+        const t = document.getElementById('geTitle');
+        t.classList.remove('in');
+        t.textContent = title;
+        const box = document.getElementById('geCards');
+        box.replaceChildren();
+        const els = cards.map((cd) => {
+          const el = document.createElement('div');
+          el.className = 'ge-card';
+          el.style.setProperty('--c', cd.c);
+          el.innerHTML = '<div class="gc-h"></div><div class="gc-v" data-no-tr>0</div>';
+          el.querySelector('.gc-h').textContent = cd.h;
+          box.append(el);
+          return el;
+        });
+        fx.hidden = false;
+        gameOverOverlay.classList.add('ge-on');
+        if (window.snakeTrNow) window.snakeTrNow(fx);
+        const fmt = (n, plus) => `${plus ? '+' : ''}${Number(n).toLocaleString('cs-CZ')}`;
+        let finished = false;
+        const countUp = (el, cd) => {
+          const v = el.querySelector('.gc-v');
+          const dur = 600;
+          const t0 = performance.now();
+          const step = (now) => {
+            const k = Math.min(1, (now - t0) / dur);
+            v.textContent = fmt(Math.round(cd.v * (1 - Math.pow(1 - k, 3))), cd.plus);
+            if (k < 1 && !finished) requestAnimationFrame(step);
+            else { v.textContent = fmt(cd.v, cd.plus); el.classList.add('pop'); }
+          };
+          requestAnimationFrame(step);
+        };
+        geTimers.push(setTimeout(() => { t.classList.add('in'); }, 250));
+        els.forEach((el, i) => {
+          geTimers.push(setTimeout(() => {
+            el.classList.add('in');
+            countUp(el, cards[i]);
+          }, 650 + i * 450));
+        });
+        geTimers.push(setTimeout(() => {
+          playPip();
+          if (isRecord && typeof adventConfetti === 'function') adventConfetti(t);
+        }, 650 + cards.length * 450));
+        // klepnutí = přeskočit animaci (hned ukázat všechno)
+        fx.onclick = () => {
+          if (finished) return;
+          finished = true;
+          geTimers.forEach(clearTimeout);
+          t.classList.add('in');
+          els.forEach((el, i) => { el.classList.add('in'); el.querySelector('.gc-v').textContent = fmt(cards[i].v, cards[i].plus); });
+        };
       }
 
       function pauseGame() {
