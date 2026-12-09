@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.22">
+  <meta name="snake-version" content="2.0.23">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -67,7 +67,7 @@
       'Zadat přenosový kód': 'Enter transfer code',
       'Připraven?': 'Ready?', 'Začít hru': 'Start game', 'Stiskni mezerník nebo klikni na tlačítko': 'Press space or click the button', 'Klepni na tlačítko': 'Tap the button',
       'Pauza': 'Pause', 'Ukončit hru': 'Quit game', 'Vrátit do hlavní nabídky': 'Back to main menu',
-      'Konec hry': 'Game over', 'Hrát znovu': 'Play again', 'Hlavní nabídka': 'Main menu', 'Hrát': 'Play',
+      'Konec hry': 'Game over', '🍬 KOSTKY': '🍬 CUBES', '⭐ BODY': '⭐ POINTS', '💎 DIAMANTY': '💎 DIAMONDS', '🐍 DÉLKA': '🐍 LENGTH', '🏆 NOVÝ REKORD!': '🏆 NEW RECORD!', '🔥 Super hra!': '🔥 Great game!', '👍 Dobrá hra!': '👍 Good game!', '💪 Příště to bude lepší!': '💪 You’ll do better next time!', 'Hrát znovu': 'Play again', 'Hlavní nabídka': 'Main menu', 'Hrát': 'Play',
       '🎉 Nový rekord:': '🎉 New record:', '📤 Sdílet rekord': '📤 Share record', '📤 Sdílet odznak': '📤 Share badge', '📤 Sdílet doplněk': '📤 Share accessory', '📤 Sdílet': '📤 Share',
       '✅ Zkopírováno – vlož to kamarádovi do zprávy.': '✅ Copied – paste it into a message to your friend.',
       'Překonáš mě?': 'Can you beat me?', 'Máš ho taky?': 'Do you have it too?', 'Zvládneš to taky?': 'Can you do it too?',
@@ -420,7 +420,7 @@
       "Pauza": "Pauza",
       "Ukončit hru": "Ukončiť hru",
       "Vrátit do hlavní nabídky": "Vrátiť do hlavnej ponuky",
-      "Konec hry": "Koniec hry",
+      "Konec hry": "Koniec hry", "🍬 KOSTKY": "🍬 KOCKY", "⭐ BODY": "⭐ BODY", "💎 DIAMANTY": "💎 DIAMANTY", "🐍 DÉLKA": "🐍 DĹŽKA", "🏆 NOVÝ REKORD!": "🏆 NOVÝ REKORD!", "🔥 Super hra!": "🔥 Super hra!", "👍 Dobrá hra!": "👍 Dobrá hra!", "💪 Příště to bude lepší!": "💪 Nabudúce to bude lepšie!",
       "Hrát znovu": "Hrať znova",
       "Hlavní nabídka": "Hlavná ponuka",
       "Hrát": "Hrať",
@@ -2834,6 +2834,75 @@
       .profile-stat .v {
         font-size: 0.95rem;
       }
+    }
+
+    /* ---------- Konec hry: oslava s kartami (postupně naskakují) ---------- */
+    #gameOverOverlay.ge-on > h2, #gameOverOverlay.ge-on > p:first-of-type, #gameOverOverlay.ge-on #snakeLengthResult, #gameOverOverlay.ge-on .record-title { display: none; }
+    .ge-fx[hidden] { display: none; }
+    .ge-fx { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; margin-bottom: 0.4rem; cursor: pointer; }
+    .ge-rays { position: absolute; z-index: -1; left: 50%; top: 52px; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%; pointer-events: none;
+      background: repeating-conic-gradient(from 0deg, var(--ray, rgba(0,217,255,.22)) 0deg 10deg, transparent 10deg 24deg);
+      -webkit-mask: radial-gradient(circle, #000 15%, transparent 68%); mask: radial-gradient(circle, #000 15%, transparent 68%);
+      opacity: 0; transform: scale(.3); transition: opacity .6s, transform .8s cubic-bezier(.2,1.4,.4,1); }
+    .ge-fx.go .ge-rays { opacity: 1; transform: scale(1); }
+    .ge-fx.go .ge-rays { animation: geSpin 14s linear infinite; }
+    .ge-fx.record .ge-rays { --ray: rgba(255,210,63,.32); }
+    .ge-fx.sad .ge-rays { display: none; }
+    @keyframes geSpin { to { rotate: 360deg; } }
+    .ge-snake-in { opacity: 0; transform: translateX(-140px) rotate(-12deg); }
+    .ge-fx.go .ge-snake-in { animation: geSnakeIn .55s cubic-bezier(.2,1.5,.4,1) forwards; }
+    @keyframes geSnakeIn { 60% { opacity: 1; transform: translateX(10px) rotate(4deg); } 100% { opacity: 1; transform: none; } }
+    .ge-snake { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 58px; margin-bottom: 4px;
+      animation: geJump 0.9s cubic-bezier(.3,.7,.4,1) infinite; transform-origin: 50% 100%; }
+    .ge-snake i, .ge-snake b { display: block; width: 22px; height: 22px; border-radius: 6px; }
+    .ge-snake i:nth-child(2) { background: #b4ff58; } .ge-snake i:nth-child(3) { background: #8cf07a; }
+    .ge-snake i:nth-child(4) { background: #5fe39c; } .ge-snake i:nth-child(5) { background: #3ad6c0; }
+    .ge-snake i { animation: geWave 0.9s ease-in-out infinite; }
+    .ge-snake i:nth-child(3) { animation-delay: -0.15s; } .ge-snake i:nth-child(4) { animation-delay: -0.3s; } .ge-snake i:nth-child(5) { animation-delay: -0.45s; }
+    .ge-snake b { position: relative; width: 32px; height: 32px; border-radius: 9px; background: #00d9ff; box-shadow: 0 0 18px rgba(0,217,255,.7); }
+    .ge-snake b em { position: absolute; top: 9px; width: 8px; height: 9px; border-radius: 50%; background: #0a0a12; animation: geBlink 3s infinite; }
+    .ge-snake b em:first-child { left: 7px; } .ge-snake b em:last-child { right: 7px; }
+    .ge-crown { position: absolute; right: -2px; top: -6px; font-size: 22px; display: none; animation: geCrown 0.9s ease-in-out infinite; }
+    .ge-fx.record .ge-crown { display: block; }
+    .ge-fx.sad .ge-snake { animation: geSad 2s ease-in-out infinite; }
+    @keyframes geJump { 0%, 100% { transform: translateY(0) scale(1.08, 0.9); } 15% { transform: translateY(0) scale(1); } 45% { transform: translateY(-16px) scale(0.96, 1.05); } 75% { transform: translateY(0) scale(1.05, 0.94); } }
+    @keyframes geWave { 50% { transform: translateY(-5px); } }
+    @keyframes geBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+    @keyframes geCrown { 50% { transform: translateY(-3px) rotate(8deg); } }
+    @keyframes geSad { 50% { transform: rotate(-4deg); } }
+    .ge-title { font-size: 1.6rem; font-weight: 900; color: #ffd23f !important; text-shadow: 0 0 18px rgba(255,210,63,.6); margin: 2px 0 8px;
+      opacity: 0; transform: scale(2.4) rotate(-6deg); }
+    .ge-title.in { animation: geTitleIn 0.5s cubic-bezier(.2,1.6,.4,1) forwards, geTitleBob 2.4s 0.6s ease-in-out infinite; }
+    @keyframes geTitleIn { 70% { opacity: 1; transform: scale(.92) rotate(1deg); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes geTitleBob { 0%, 100% { opacity: 1; transform: scale(1) rotate(0); } 50% { opacity: 1; transform: scale(1.06) rotate(-1.5deg); } }
+    .ge-cards { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .ge-cw { position: relative; perspective: 500px; }
+    .ge-card { position: relative; width: 96px; border-radius: 14px; border: 3px solid var(--c); background: rgba(10,10,20,.85); overflow: hidden;
+      box-shadow: 0 0 16px color-mix(in srgb, var(--c) 45%, transparent); opacity: 0; transform: translateY(40px) rotateY(100deg) scale(.6); }
+    .ge-card.in { animation: geCardIn 0.6s cubic-bezier(.2,1.5,.4,1) forwards; }
+    @keyframes geCardIn { 55% { opacity: 1; transform: translateY(-10px) rotateY(-12deg) scale(1.08); } 100% { opacity: 1; transform: none; } }
+    .ge-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-130%) skewX(-20deg);
+      background: linear-gradient(90deg, transparent 20%, rgba(255,255,255,.55) 50%, transparent 80%); }
+    .ge-card.pop::after { animation: geShine .7s ease-out; }
+    @keyframes geShine { to { transform: translateX(130%) skewX(-20deg); } }
+    .ge-card.wave { animation: geWaveCard .5s ease-in-out; opacity: 1; transform: none; }
+    @keyframes geWaveCard { 40% { transform: translateY(-12px) scale(1.06); } }
+    .ge-spark { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 2px; background: var(--c); pointer-events: none;
+      box-shadow: 0 0 8px var(--c); animation: geSpark .75s cubic-bezier(.1,.8,.3,1) forwards; }
+    @keyframes geSpark { 0% { transform: translate(0,0) scale(1.2) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0) rotate(240deg); opacity: 0; } }
+    .ge-ring { position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; margin: -45px; border-radius: 50%; border: 3px solid var(--c); pointer-events: none;
+      animation: geRing .6s ease-out forwards; }
+    @keyframes geRing { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+    .ge-card .gc-h { background: var(--c); color: #0a0a12 !important; font-weight: 800; font-size: 0.68rem; padding: 3px 2px; white-space: nowrap; text-shadow: none !important; -webkit-text-stroke: 0 !important; }
+    .ge-card .gc-v { font-size: 1.35rem; font-weight: 900; padding: 6px 2px 7px; color: #fff !important; white-space: nowrap; text-align: center; }
+    .ge-card .gc-v.tick { animation: geTick .12s ease-out; }
+    @keyframes geTick { 50% { transform: scale(1.12); } }
+    .ge-card.pop .gc-v { animation: geNum 0.35s ease-out; color: var(--c) !important; }
+    @keyframes geNum { 50% { transform: scale(1.35); } }
+    @media (max-height: 520px) {
+      .ge-snake { height: 40px; } .ge-snake i { width: 15px; height: 15px; } .ge-snake b { width: 22px; height: 22px; }
+      .ge-snake b em { top: 6px; width: 5px; height: 6px; } .ge-crown { font-size: 16px; top: -8px; }
+      .ge-rays { top: 36px; width: 240px; height: 240px; margin: -120px 0 0 -120px; } .ge-title { font-size: 1.2rem; margin: 0 0 5px; } .ge-card { width: 86px; } .ge-card .gc-h { font-size: 0.6rem; } .ge-card .gc-v { font-size: 1.05rem; padding: 3px 2px 4px; }
     }
 
     #gameOverOverlay .acc-result {
@@ -6982,6 +7051,12 @@
         <p class="badge-share-msg" id="badgeShareMsg"></p>
       </div>
       <div id="gameOverOverlay" class="overlay">
+        <div class="ge-fx" id="geFx" hidden>
+          <div class="ge-rays" aria-hidden="true"></div>
+          <div class="ge-snake-in"><div class="ge-snake" id="geSnake" aria-hidden="true"><span class="ge-crown">👑</span><i></i><i></i><i></i><i></i><b><em></em><em></em></b></div></div>
+          <div class="ge-title" id="geTitle"></div>
+          <div class="ge-cards" id="geCards"></div>
+        </div>
         <h2>Konec hry</h2>
         <p>Diamanty: <svg class="currency-icon" aria-hidden="true"><use href="#iconDiamond"/></svg><span id="finalDiamanty">0</span></p>
         <p id="zombieResult" hidden></p>
@@ -10149,6 +10224,7 @@
         score = 0;
         gameScore = 0;
         hueCounter = 0;
+        geStart = { dia: diamanty, kostky: cnt.kostky };
         spawnKostky();
         lastKostkaSpawn = 0;
         initZombies();
@@ -11624,6 +11700,114 @@
         refreshCurrencyUI();
         reportPlayerName();
         gameOverOverlay.classList.add('visible');
+        showGameEndFx();
+      }
+
+      // ---------- Oslava na konci hry: skákající had, nadpis a karty s čísly, které naskakují ----------
+      var geStart = { dia: 0, kostky: 0 }; // var: nastavuje se i v initGame, který může běžet dřív
+      var geTimers = [];
+      function showGameEndFx() {
+        const fx = document.getElementById('geFx');
+        geTimers.forEach(clearTimeout);
+        geTimers = [];
+        const isRecord = !document.getElementById('recordBox').hidden;
+        const cubes = Math.max(0, cnt.kostky - geStart.kostky);
+        const gained = Math.max(0, diamanty - geStart.dia);
+        const cards = [
+          { c: '#ff5ea8', h: '🍬 KOSTKY', v: cubes },
+          { c: '#ffd23f', h: '⭐ BODY', v: gameScore },
+          { c: '#00d9ff', h: '💎 DIAMANTY', v: gained, plus: true },
+          { c: '#00ff88', h: '🐍 DÉLKA', v: snake.length },
+        ];
+        let title;
+        if (isRecord) title = '🏆 NOVÝ REKORD!';
+        else if (gameScore >= 100) title = '🔥 Super hra!';
+        else if (gameScore >= 30) title = '👍 Dobrá hra!';
+        else title = '💪 Příště to bude lepší!';
+        fx.classList.toggle('record', isRecord);
+        fx.classList.toggle('sad', !isRecord && gameScore < 30);
+        const t = document.getElementById('geTitle');
+        t.classList.remove('in');
+        t.textContent = title;
+        const box = document.getElementById('geCards');
+        box.replaceChildren();
+        const els = cards.map((cd) => {
+          const w = document.createElement('div');
+          w.className = 'ge-cw';
+          w.style.setProperty('--c', cd.c);
+          const el = document.createElement('div');
+          el.className = 'ge-card';
+          el.innerHTML = '<div class="gc-h"></div><div class="gc-v" data-no-tr>0</div>';
+          el.querySelector('.gc-h').textContent = cd.h;
+          w.append(el);
+          box.append(w);
+          return el;
+        });
+        fx.classList.remove('go');
+        void fx.offsetWidth;
+        fx.classList.add('go');
+        fx.hidden = false;
+        gameOverOverlay.classList.add('ge-on');
+        if (window.snakeTrNow) window.snakeTrNow(fx);
+        const fmt = (n, plus) => `${plus ? '+' : ''}${Number(n).toLocaleString('cs-CZ')}`;
+        let finished = false;
+        const burst = (el) => {
+          const w = el.parentNode;
+          const ring = document.createElement('div');
+          ring.className = 'ge-ring';
+          w.append(ring);
+          for (let k = 0; k < 12; k++) {
+            const sp = document.createElement('div');
+            sp.className = 'ge-spark';
+            const a = (k / 12) * Math.PI * 2 + Math.random() * 0.4;
+            const r = 55 + Math.random() * 35;
+            sp.style.setProperty('--dx', `${Math.cos(a) * r}px`);
+            sp.style.setProperty('--dy', `${Math.sin(a) * r}px`);
+            if (k % 3 === 0) sp.style.background = '#fff';
+            w.append(sp);
+          }
+          setTimeout(() => w.querySelectorAll('.ge-spark,.ge-ring').forEach((x) => x.remove()), 800);
+        };
+        const land = (el, i) => {
+          el.classList.add('pop');
+          burst(el);
+          playGeDing(i);
+        };
+        const countUp = (el, cd, i) => {
+          const v = el.querySelector('.gc-v');
+          const dur = 600;
+          const t0 = performance.now();
+          let last = -1;
+          const step = (now) => {
+            const k = Math.min(1, (now - t0) / dur);
+            const n = Math.round(cd.v * (1 - Math.pow(1 - k, 3)));
+            v.textContent = fmt(n, cd.plus);
+            if (n !== last && k < 1) { last = n; v.classList.remove('tick'); void v.offsetWidth; v.classList.add('tick'); }
+            if (k < 1 && !finished) requestAnimationFrame(step);
+            else { v.textContent = fmt(cd.v, cd.plus); land(el, i); }
+          };
+          requestAnimationFrame(step);
+        };
+        geTimers.push(setTimeout(() => { t.classList.add('in'); }, 250));
+        els.forEach((el, i) => {
+          geTimers.push(setTimeout(() => {
+            el.classList.add('in');
+            countUp(el, cards[i], i);
+          }, 650 + i * 450));
+        });
+        geTimers.push(setTimeout(() => {
+          els.forEach((el, i) => geTimers.push(setTimeout(() => { el.classList.remove('wave'); void el.offsetWidth; el.classList.add('wave'); }, i * 90)));
+          playPip();
+          if (isRecord && typeof adventConfetti === 'function') adventConfetti(t);
+        }, 650 + cards.length * 450 + 400));
+        // klepnutí = přeskočit animaci (hned ukázat všechno)
+        fx.onclick = () => {
+          if (finished) return;
+          finished = true;
+          geTimers.forEach(clearTimeout);
+          t.classList.add('in');
+          els.forEach((el, i) => { el.classList.add('in'); el.querySelector('.gc-v').textContent = fmt(cards[i].v, cards[i].plus); });
+        };
       }
 
       function pauseGame() {
@@ -13253,6 +13437,28 @@
       }
 
       // Jemné pípnutí (např. pozvánka do hry) – vyrobené v kódu, žádný soubor
+      // krátké „cink“ pro každou kartu, každá o tón výš
+      function playGeDing(i) {
+        if (!soundOn) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const t = ctx.currentTime + 0.01;
+          const f = [523, 659, 784, 1047][i % 4];
+          [[f, 0.1], [f * 2, 0.04]].forEach(([fr, vol]) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.value = fr;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(t); o.stop(t + 0.27);
+          });
+        } catch (e) {}
+      }
+
       function playPip() {
         if (!soundOn) return;
         const ctx = ensureAudio();
