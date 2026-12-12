@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.25">
+  <meta name="snake-version" content="2.0.26">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -164,7 +164,6 @@
       'Udělej aspoň 50 bodů v jedné hře': 'Score at least 50 points in one game', 'Udělej aspoň 100 bodů v jedné hře': 'Score at least 100 points in one game',
       'Nasbírej za den celkem 200 bodů': 'Collect 200 points in total today', 'Zabij 5 zombie': 'Kill 5 zombies', 'Zabij 10 zombie': 'Kill 10 zombies',
       'Odehraj 2 hry v zombie módu': 'Play 2 games in zombie mode', 'Zahraj si hru pro více hráčů': 'Play a multiplayer game', 'Vyhraj hru pro více hráčů': 'Win a multiplayer game',
-      'Sněz 3 kostky rychle po sobě (do 3 s)': 'Eat 3 cubes quickly in a row (within 3 s)', 'Sněz 5 kostek rychle po sobě (do 3 s)': 'Eat 5 cubes quickly in a row (within 3 s)', 'Sněz 8 kostek rychle po sobě (do 3 s)': 'Eat 8 cubes quickly in a row (within 3 s)',
       'Získej na konci hry aspoň 1 hvězdu': 'Get at least 1 star at the end of a game', 'Získej na konci hry 2 hvězdy': 'Get 2 stars at the end of a game',
       'Získej ve hrách 20 diamantů': 'Earn 20 diamonds in games', 'Získej ve hrách 50 diamantů': 'Earn 50 diamonds in games', 'Získej ve hrách 100 diamantů': 'Earn 100 diamonds in games',
       'Vydrž 1 minutu v jedné hře': 'Survive 1 minute in one game', 'Vydrž 2 minuty v jedné hře': 'Survive 2 minutes in one game', 'Vydrž 3 minuty v jedné hře': 'Survive 3 minutes in one game',
@@ -738,9 +737,6 @@
       "Zahraj si hru pro více hráčů": "Zahraj si hru pre viac hráčov",
       "Vyhraj hru pro více hráčů": "Vyhraj hru pre viac hráčov",
       "Kup si něco v obchodě": "Kúp si niečo v obchode",
-      "Sněz 3 kostky rychle po sobě (do 3 s)": "Zjedz 3 kocky rýchlo po sebe (do 3 s)",
-      "Sněz 5 kostek rychle po sobě (do 3 s)": "Zjedz 5 kociek rýchlo po sebe (do 3 s)",
-      "Sněz 8 kostek rychle po sobě (do 3 s)": "Zjedz 8 kociek rýchlo po sebe (do 3 s)",
       "Získej na konci hry aspoň 1 hvězdu": "Získaj na konci hry aspoň 1 hviezdu",
       "Získej na konci hry 2 hvězdy": "Získaj na konci hry 2 hviezdy",
       "Získej ve hrách 20 diamantů": "Získaj v hrách 20 diamantov",
@@ -10266,7 +10262,7 @@
         score = 0;
         gameScore = 0;
         hueCounter = 0;
-        geStart = { dia: diamanty, kostky: cnt.kostky, turns: 0, ms: 0, lastT: 0, combo: 0, bestCombo: 0, lastEat: 0 };
+        geStart = { dia: diamanty, kostky: cnt.kostky, turns: 0, ms: 0, lastT: 0 };
         spawnKostky();
         lastKostkaSpawn = 0;
         initZombies();
@@ -10536,12 +10532,6 @@
           eatParticles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t0: now, life: 450 + Math.random() * 250, size: 3.5 + Math.random() * 3.5, color });
         }
         if (eatParticles.length > 200) eatParticles.splice(0, eatParticles.length - 200);
-      }
-      // nápis „⚡ KOMBO x3“ nad hlavou, když had sní kostky rychle po sobě
-      function showComboPop(n) {
-        const h = snake[0];
-        if (!h) return;
-        eatPopups.push({ x: h.x * CELL + CELL / 2, y: h.y * CELL - 6, t0: performance.now(), text: `⚡ KOMBO x${n}`, color: n >= 8 ? '#ff5ea8' : n >= 5 ? '#ff9f1c' : '#ffd23f' });
       }
       function drawEatEffects() {
         if (!eatParticles.length && !eatPopups.length) return;
@@ -10992,12 +10982,6 @@
           playChramst();
           spawnOneKostka();
           cnt.kostky++;
-          // kombo: další kostka do 3 sekund
-          const eatT = performance.now();
-          geStart.combo = eatT - geStart.lastEat < 3000 ? geStart.combo + 1 : 1;
-          geStart.lastEat = eatT;
-          geStart.bestCombo = Math.max(geStart.bestCombo, geStart.combo);
-          if (geStart.combo >= 3) showComboPop(geStart.combo);
           dailyEvent('kostka');
           if (eaten.taco) dailyEvent('taco');
           tutorialOnEat();
@@ -11478,10 +11462,7 @@
         { id: 'koupit', cat: 'jine', lvl: 0, icon: '🛒', text: 'Kup si něco v obchodě', goal: 1, dia: 15, ev: 'buy' },
         { id: 'nasadit', cat: 'jine', lvl: 0, icon: '👕', text: 'Nasaď si doplněk nebo hada', goal: 1, dia: 10, ev: 'equip' },
         { id: 'kolo', cat: 'jine', lvl: 0, icon: '🎡', text: 'Zatoč si kolem štěstí', goal: 1, dia: 15, ev: 'spin' },
-        // nové: kombo (kostky rychle po sobě), hvězdy na konci hry, získané diamanty, jak dlouho vydržíš, zatáčky
-        { id: 'kombo3', cat: 'kombo', lvl: 0, icon: '⚡', text: 'Sněz 3 kostky rychle po sobě (do 3 s)', goal: 3, dia: 15, ev: 'combo', max: true },
-        { id: 'kombo5', cat: 'kombo', lvl: 1, icon: '⚡', text: 'Sněz 5 kostek rychle po sobě (do 3 s)', goal: 5, dia: 25, ev: 'combo', max: true },
-        { id: 'kombo8', cat: 'kombo', lvl: 2, icon: '⚡', text: 'Sněz 8 kostek rychle po sobě (do 3 s)', goal: 8, dia: 40, ev: 'combo', max: true },
+        // hvězdy na konci hry, získané diamanty, jak dlouho vydržíš, zatáčky
         { id: 'hvezdy1', cat: 'hvezdy', lvl: 0, icon: '🌟', text: 'Získej na konci hry aspoň 1 hvězdu', goal: 1, dia: 15, ev: 'stars', max: true },
         { id: 'hvezdy2', cat: 'hvezdy', lvl: 1, icon: '🌟', text: 'Získej na konci hry 2 hvězdy', goal: 2, dia: 30, ev: 'stars', max: true },
         { id: 'dia20', cat: 'dia', lvl: 0, icon: '💎', text: 'Získej ve hrách 20 diamantů', goal: 20, dia: 10, ev: 'diaGain' },
@@ -11765,7 +11746,6 @@
         dailyEvent('length', snake.length);
         dailyEvent('gameScore', gameScore);
         if (gameScore > 0) dailyEvent('score', gameScore);
-        dailyEvent('combo', geStart.bestCombo);
         dailyEvent('time', Math.floor(geStart.ms / 1000));
         if (geStart.turns) dailyEvent('turn', geStart.turns);
         const recNow = !document.getElementById('recordBox').hidden;
@@ -11785,7 +11765,7 @@
       }
 
       // ---------- Oslava na konci hry: skákající had, nadpis a karty s čísly, které naskakují ----------
-      var geStart = { dia: 0, kostky: 0, turns: 0, ms: 0, lastT: 0, combo: 0, bestCombo: 0, lastEat: 0 }; // var: nastavuje se i v initGame, který může běžet dřív
+      var geStart = { dia: 0, kostky: 0, turns: 0, ms: 0, lastT: 0 }; // var: nastavuje se i v initGame, který může běžet dřív
       var geTimers = [];
       function showGameEndFx() {
         const fx = document.getElementById('geFx');
