@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.26">
+  <meta name="snake-version" content="2.0.27">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -6765,6 +6765,98 @@
       .lang-pick { margin-bottom: 0.4rem; }
       .lang-btn { padding: 5px 10px; font-size: 0.8rem; }
     }
+
+    /* ---------- Obchod se posouvá do strany (doprava), ne dolů ---------- */
+    .hs-wrap { position: relative; width: 100%; min-width: 0; }
+    .hscroll {
+      overflow-x: auto !important;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 215, 0, 0.55) transparent;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent);
+      mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent);
+      cursor: grab;
+    }
+    .hscroll.dragging { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; }
+    .hscroll.dragging * { pointer-events: none; }
+    .hscroll > * { scroll-snap-align: start; }
+    .hscroll::-webkit-scrollbar { height: 6px; }
+    .hscroll::-webkit-scrollbar-thumb { background: rgba(255, 215, 0, 0.55); border-radius: 6px; }
+    .hscroll::-webkit-scrollbar-track { background: transparent; }
+    .hs-arrow {
+      position: absolute; top: 50%; z-index: 3; width: 34px; height: 34px; margin-top: -17px; border-radius: 50%;
+      border: 2px solid rgba(255, 215, 0, 0.7); background: rgba(20, 16, 8, 0.92); color: #ffd700 !important;
+      font: 900 18px/1 sans-serif; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.35); transition: opacity .2s, transform .15s;
+    }
+    .hs-arrow:hover { transform: scale(1.12); }
+    .hs-arrow.l { left: -6px; } .hs-arrow.r { right: -6px; }
+    .hs-arrow[hidden] { display: none; }
+    .hs-arrow.r:not([hidden]) { animation: hsNudge 1.4s ease-in-out infinite; }
+    @keyframes hsNudge { 50% { transform: translateX(4px); } }
+    @media (pointer: coarse) { .hs-arrow { width: 28px; height: 28px; margin-top: -14px; font-size: 15px; } }
+
+    /* Hadi: karty v řadě vedle sebe */
+    .shop-content { width: 100%; min-width: 0; box-sizing: border-box; }
+    .shop-skins-row.hscroll {
+      display: grid !important; grid-auto-flow: column; grid-template-columns: none !important;
+      grid-template-rows: repeat(2, auto); grid-auto-columns: max-content;
+      justify-content: start; align-items: stretch; gap: 0.8rem;
+      width: 100% !important; max-width: none; transform: none !important; box-sizing: border-box;
+      padding: 6px 26px 12px;
+    }
+    .shop-skins-row.hscroll .shop-skin-box {
+      flex-direction: column !important; justify-content: flex-start; width: 118px !important; min-width: 0;
+      margin-top: 0; padding: 10px 8px 10px !important; gap: 6px;
+    }
+    .shop-skins-row.hscroll .shop-skin-box:has(.shop-badge) { padding-right: 8px !important; }
+    .shop-skins-row.hscroll .shop-skin-name, .shop-skins-row.hscroll .shop-skin-label { order: 0 !important; min-width: 0 !important; text-align: center; padding-top: 0 !important; }
+    .shop-skins-row.hscroll .shop-skin-label { justify-content: center; }
+    .shop-skins-row.hscroll .shop-skin-label .diamanty-word { display: none; }
+    @media (max-height: 560px) {
+      .shop-skins-row.hscroll { grid-template-rows: auto; }
+    }
+
+    .hscroll { scroll-padding-inline: 26px; }
+    .hs-wrap:has(> .hidden) { display: none !important; }
+
+    /* Doplňky: sleva, nabídka a šatna vedle sebe v jedné řadě */
+    .hs-wrap:has(> #accShopView) { align-self: stretch; display: flex; flex: 1; width: auto; margin: 0 118px; box-sizing: border-box; }
+    @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+      .hs-wrap:has(> #accShopView) { margin: 0 88px; }
+    }
+    #accShopView.hscroll {
+      display: flex; flex-direction: row; align-items: center; gap: 22px;
+      width: 100%; min-width: 0; height: 100%; padding: 6px 26px 10px !important; box-sizing: border-box;
+    }
+    #accShopView .acc-sec { flex: none; margin: 0; }
+    #accShopView .acc-sec-info { width: 180px; }
+    #accShopView.hscroll { padding-top: 6px; }
+    #accShopView .acc-sec-offer h4 { margin: 0 0 6px; line-height: 1.3; }
+    @media (max-height: 500px) { #accShopView .acc-sec-offer h4 { display: none; } }
+    #accShopView .acc-sec-info .acc-deal { font-size: 0.78rem; padding: 8px 8px; }
+    #accShopView .acc-sec-info .acc-deal { margin: 0; flex-direction: column; text-align: center; }
+    #accShopView .acc-sec-chance { width: 300px; }
+    #accShopView .acc-sec-chance .acc-chance { margin: 0; font-size: 0.72rem; text-align: left; line-height: 1.45; }
+    #accShopView .acc-sec h4 { margin: 0 0 6px; color: #00d9ff; text-align: left; font-size: 0.95rem; }
+    #accShopView .acc-grid {
+      display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 128px;
+      grid-template-rows: auto; max-width: none; margin: 0; align-items: stretch;
+    }
+    #accShopView .acc-wardrobe { max-width: none; width: auto; min-width: 260px; text-align: left; }
+    #accShopView .acc-wardrobe > p:not(.acc-total) { white-space: normal; max-width: 300px; }
+    #accShopView .acc-wardrobe .acc-total { font-size: 0.8rem; }
+    #accShopView .acc-own-list {
+      display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 280px;
+      grid-template-rows: repeat(2, auto);
+    }
+    @media (max-height: 560px) {
+      #accShopView .acc-own-list { grid-template-rows: auto; }
+    }
+
 </style>
 </head>
 <body>
@@ -7172,14 +7264,21 @@
             <button type="button" class="shop-tab" data-tab="doplnky">🎩 Doplňky – nabídka</button>
           </div>
           <div class="shop-body">
-            <div id="accShopView" class="hidden">
-              <div class="acc-deal" id="accDeal"></div>
-              <p class="acc-chance" id="accChance"></p>
-              <div class="acc-grid" id="accGrid"></div>
-              <div id="accWardrobe" class="acc-wardrobe"></div>
+            <div id="accShopView" class="hidden hscroll">
+              <section class="acc-sec acc-sec-info">
+                <div class="acc-deal" id="accDeal"></div>
+              </section>
+              <section class="acc-sec acc-sec-offer">
+                <h4>🛒 Nabídka</h4>
+                <div class="acc-grid" id="accGrid"></div>
+              </section>
+              <section class="acc-sec acc-sec-chance">
+                <p class="acc-chance" id="accChance"></p>
+              </section>
+              <div id="accWardrobe" class="acc-sec acc-wardrobe"></div>
             </div>
             <div class="shop-content">
-              <div class="shop-skins-row">
+              <div class="shop-skins-row hscroll">
                 <div class="shop-skin-box" id="shopSkinBtn">
                   <div class="shop-skin-preview">
                     <span></span><span></span><span></span><span></span>
@@ -13947,6 +14046,68 @@
         const mins = Math.max(1, Math.ceil((ACC_OFFER_MS - (Date.now() % ACC_OFFER_MS)) / 60000));
         return `${Math.floor(mins / 60)} h ${mins % 60} min`;
       }
+
+      // Obchod se posouvá do strany: kolečko myši posouvá doprava, jde to i tahat myší, šipky ‹ ›
+      function setupHScroll(el) {
+        if (!el || el.dataset.hs) return;
+        el.dataset.hs = '1';
+        const wrap = document.createElement('div');
+        wrap.className = 'hs-wrap';
+        el.parentNode.insertBefore(wrap, el);
+        wrap.append(el);
+        const mk = (cls, txt, dir) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `hs-arrow ${cls}`;
+          b.textContent = txt;
+          b.setAttribute('aria-label', dir > 0 ? 'Doprava' : 'Doleva');
+          b.addEventListener('click', () => el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' }));
+          wrap.append(b);
+          return b;
+        };
+        const left = mk('l', '‹', -1);
+        const right = mk('r', '›', 1);
+        const upd = () => {
+          const max = el.scrollWidth - el.clientWidth;
+          left.hidden = el.scrollLeft <= 4;
+          right.hidden = max <= 4 || el.scrollLeft >= max - 4;
+        };
+        el.addEventListener('scroll', upd, { passive: true });
+        new ResizeObserver(upd).observe(el);
+        new MutationObserver(upd).observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        el.addEventListener('wheel', (e) => {
+          if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+          const max = el.scrollWidth - el.clientWidth;
+          if (max <= 0) return;
+          if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
+          e.preventDefault();
+          el.scrollBy({ left: e.deltaY * 1.2, behavior: 'auto' });
+        }, { passive: false });
+        // tahání myší (na dotyku to dělá prohlížeč sám)
+        let down = null;
+        el.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          down = { x: e.clientX, left: el.scrollLeft, moved: false };
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!down) return;
+          const dx = e.clientX - down.x;
+          if (!down.moved && Math.abs(dx) > 6) { down.moved = true; el.classList.add('dragging'); }
+          if (down.moved) el.scrollLeft = down.left - dx;
+        });
+        const end = () => {
+          if (!down) return;
+          const moved = down.moved;
+          down = null;
+          el.classList.remove('dragging');
+          // po tahání nekliknout omylem na kartu
+          if (moved) el.addEventListener('click', (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+        };
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+        upd();
+      }
+      document.querySelectorAll('#shopOverlay .hscroll').forEach(setupHScroll);
 
       function setShopTab(tab) {
         shopTab = tab;
