@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.27">
+  <meta name="snake-version" content="2.0.28">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -119,7 +119,11 @@
       'HLAVA': 'HEAD', 'OBLIČEJ': 'FACE', 'PUSA': 'MOUTH', 'KRK': 'NECK', 'STOPA': 'TRAIL', 'JMÉNO': 'NAME',
       'HLAVA · nasazeno': 'HEAD · equipped', 'OBLIČEJ · nasazeno': 'FACE · equipped', 'PUSA · nasazeno': 'MOUTH · equipped', 'KRK · nasazeno': 'NECK · equipped',
       'STOPA · nasazeno': 'TRAIL · equipped', 'JMÉNO · nasazeno': 'NAME · equipped',
-      '✔ Máš': '✔ Owned', '🔄 nová nabídka za': '🔄 new offer in', '✔ MAX': '✔ MAX',
+'🎁 Balíčky': '🎁 Bundles', '🎁 Startovní balíček': '🎁 Starter bundle', '❄️ Zimní balíček': '❄️ Winter bundle', '🥳 Párty balíček': '🥳 Party bundle',
+      '🤠 Kovbojský balíček': '🤠 Cowboy bundle', '🦸 Balíček superhrdiny': '🦸 Superhero bundle', '👑 Královský balíček': '👑 Royal bundle', '💎 Diamantový balíček': '💎 Diamond bundle',
+      'Pro nováčky': 'For newbies', 'Jen v zimě': 'Winter only', 'Balíček': 'Bundle', 'Epický balíček': 'Epic bundle', 'Legendární balíček': 'Legendary bundle', 'Nejvzácnější': 'Rarest',
+      '✔ Koupeno': '✔ Bought', '❄️ jen do konce zimy': '❄️ until the end of winter', '⏳ zmizí za': '⏳ gone in', 'Všechno máš nasazené 👕 · klepni pro pokračování': 'All equipped 👕 · tap to continue',
+            '✔ Máš': '✔ Owned', '🔄 nová nabídka za': '🔄 new offer in', '✔ MAX': '✔ MAX',
       'Mašle': 'Bow', 'Kšiltovka': 'Cap', 'Kouzelnický klobouk': 'Magician hat', 'Svatozář': 'Halo', 'Čertí rohy': 'Devil horns', 'Zlatá koruna': 'Golden crown',
       'Brýle': 'Glasses', 'Lyžařské brýle': 'Ski goggles', 'Šála': 'Scarf', 'Medaile': 'Medal', 'Bublinková stopa': 'Bubble trail', 'Hvězdná stopa': 'Star trail',
       'Ohnivá stopa': 'Fire trail', 'Duhová stopa': 'Rainbow trail', 'Konfetová stopa': 'Confetti trail', 'Růžové jméno': 'Pink name', 'Zlaté jméno': 'Golden name',
@@ -265,6 +269,7 @@
       ['Potřebuješ {0} diamantů (máš {1}).', 'You need {0} diamonds (you have {1}).'],
       ['Potřebuješ {0} diamantů (máš {1} celkem)', 'You need {0} diamonds (you have {1} in total)'],
       ['Nemáš dost diamantů – potřebuješ {0} 💎.', 'Not enough diamonds – you need {0} 💎.'],
+      ['Balíček otevřen: {0}!', 'Bundle opened: {0}!'],
       ['Na vylepšení potřebuješ {0} 💎.', 'You need {0} 💎 for the upgrade.'],
       ['Máš jen {0} 💎.', 'You only have {0} 💎.'],
       ['Koupeno: {0}! Nasazeno – v Šatně ho můžeš sundat.', 'Bought: {0}! Equipped – you can take it off in the Wardrobe.'],
@@ -584,6 +589,10 @@
       "STOPA · nasazeno": "STOPA · nasadené",
       "JMÉNO · nasazeno": "MENO · nasadené",
       "✔ Máš": "✔ Máš",
+      "🎁 Balíčky": "🎁 Balíčky", "🎁 Startovní balíček": "🎁 Štartovací balíček", "❄️ Zimní balíček": "❄️ Zimný balíček", "🥳 Párty balíček": "🥳 Párty balíček",
+      "🤠 Kovbojský balíček": "🤠 Kovbojský balíček", "🦸 Balíček superhrdiny": "🦸 Balíček superhrdinu", "👑 Královský balíček": "👑 Kráľovský balíček", "💎 Diamantový balíček": "💎 Diamantový balíček",
+      "Pro nováčky": "Pre nováčikov", "Jen v zimě": "Len v zime", "Epický balíček": "Epický balíček", "Legendární balíček": "Legendárny balíček", "Nejvzácnější": "Najvzácnejší",
+      "✔ Koupeno": "✔ Kúpené", "❄️ jen do konce zimy": "❄️ len do konca zimy", "⏳ zmizí za": "⏳ zmizne o", "Všechno máš nasazené 👕 · klepni pro pokračování": "Všetko máš nasadené 👕 · ťukni pre pokračovanie",
       "🔄 nová nabídka za": "🔄 nová ponuka o",
       "✔ MAX": "✔ MAX",
       "Mašle": "Mašľa",
@@ -877,6 +886,7 @@
       ["Potřebuješ {0} diamantů (máš {1}).", "Potrebuješ {0} diamantov (máš {1})."],
       ["Potřebuješ {0} diamantů (máš {1} celkem)", "Potrebuješ {0} diamantov (máš {1} spolu)"],
       ["Nemáš dost diamantů – potřebuješ {0} 💎.", "Nemáš dosť diamantov – potrebuješ {0} 💎."],
+      ["Balíček otevřen: {0}!", "Balíček otvorený: {0}!"],
       ["Na vylepšení potřebuješ {0} 💎.", "Na vylepšenie potrebuješ {0} 💎."],
       ["Máš jen {0} 💎.", "Máš len {0} 💎."],
       ["Koupeno: {0}! Nasazeno – v Šatně ho můžeš sundat.", "Kúpené: {0}! Nasadené – v Šatníku ho môžeš zložiť."],
@@ -6857,6 +6867,112 @@
       #accShopView .acc-own-list { grid-template-rows: auto; }
     }
 
+    /* 🎁 Balíčky – velké zářící karty vedle sebe */
+    .shop-tab-bal { position: relative; }
+    .shop-tab-bal::after {
+      content: ''; position: absolute; top: 4px; right: 6px; width: 9px; height: 9px; border-radius: 50%;
+      background: #ff3d6e; box-shadow: 0 0 8px #ff3d6e; animation: balDot 1.4s ease-in-out infinite;
+    }
+    .shop-tab-bal.active::after, .shop-tab-bal.seen::after { display: none; }
+    @keyframes balDot { 50% { transform: scale(1.35); } }
+    .hs-wrap:has(> #bundleView) { align-self: stretch; display: flex; flex: 1; width: auto; margin: 0 118px; box-sizing: border-box; }
+    @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+      .hs-wrap:has(> #bundleView) { margin: 0 88px; }
+    }
+    #bundleView.hscroll {
+      display: flex; flex-direction: row; align-items: center; gap: 20px;
+      width: 100%; min-width: 0; height: 100%; padding: 14px 26px 10px !important; box-sizing: border-box;
+    }
+    .bal-card {
+      --c1: #1f6f5c; --c2: #0f2c3a; --gl: #3dffb0;
+      flex: none; width: 250px; position: relative; box-sizing: border-box;
+      padding: 12px 12px 12px; border-radius: 18px; text-align: center; color: #fff;
+      background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.22), transparent 60%), linear-gradient(160deg, var(--c1), var(--c2));
+      border: 3px solid var(--gl); box-shadow: 0 0 18px color-mix(in srgb, var(--gl) 55%, transparent), inset 0 0 20px rgba(0,0,0,0.35);
+      overflow: hidden; transition: transform 0.18s;
+    }
+    .bal-card:hover { transform: translateY(-3px) scale(1.02); }
+    .bal-card::before {
+      content: ''; position: absolute; inset: -40% -60%; pointer-events: none;
+      background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,0.28) 50%, transparent 58%);
+      animation: balShine 3.2s ease-in-out infinite;
+    }
+    @keyframes balShine { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(60%); } }
+    .bal-card.t-party { --c1: #b8327a; --c2: #3a1050; --gl: #ff6ad5; }
+    .bal-card.t-kovboj { --c1: #9a5a1e; --c2: #3b2210; --gl: #ffb05a; }
+    .bal-card.t-zima { --c1: #2a7fc0; --c2: #10264a; --gl: #9fe3ff; }
+    .bal-card.t-hrdina { --c1: #6b2fc4; --c2: #1d0f45; --gl: #c45cff; }
+    .bal-card.t-kral { --c1: #b8860b; --c2: #3d2a05; --gl: #ffd23f; }
+    .bal-card.t-diamant { --c1: #0aa5c9; --c2: #0b1f3d; --gl: #7ff4ff; animation: balGlow 2s ease-in-out infinite; }
+    @keyframes balGlow { 50% { box-shadow: 0 0 34px #7ff4ff, inset 0 0 20px rgba(0,0,0,0.35); } }
+    .bal-card .bal-sale {
+      position: absolute; top: 8px; right: -30px; transform: rotate(35deg); width: 110px; padding: 2px 0;
+      background: #ff3d6e; color: #fff; font-weight: 900; font-size: 0.8rem; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .bal-card .bal-tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; opacity: 0.85; text-transform: uppercase; }
+    .bal-card .bal-name { font-size: 1.1rem; font-weight: 900; margin: 2px 0 8px; padding: 0 28px; text-shadow: 0 2px 0 rgba(0,0,0,0.4); }
+    .bal-card .bal-items { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+    .bal-card .bal-it {
+      width: 52px; padding: 5px 2px 4px; border-radius: 12px; background: rgba(0,0,0,0.32);
+      border: 2px solid var(--r, #5fdc7a); position: relative;
+    }
+    .bal-card .bal-it.r-vzacne { --r: #3bb4ff; } .bal-card .bal-it.r-epicke { --r: #c45cff; }
+    .bal-card .bal-it.r-legendarni { --r: #ffd23f; }
+    .bal-card .bal-it .bi { font-size: 1.6rem; line-height: 1.1; display: block; }
+    .bal-card .bal-it .bn { font-size: 0.5rem; line-height: 1.1; display: block; margin-top: 2px; opacity: 0.9; }
+    .bal-card .bal-it.have { opacity: 0.4; }
+    .bal-card .bal-it.have::after { content: '✔'; position: absolute; top: -6px; right: -4px; font-size: 0.8rem; color: #5fdc7a; }
+    .bal-card .bal-price { font-size: 0.85rem; margin-bottom: 6px; }
+    .bal-card .bal-price s { opacity: 0.65; margin-right: 6px; }
+    .bal-card .bal-buy {
+      font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; border: 0; border-radius: 999px;
+      padding: 6px 22px; color: #10202a; background: linear-gradient(180deg, #7dffcf, #00d9ff);
+      box-shadow: 0 4px 0 #06788f; position: relative; z-index: 1;
+    }
+    .bal-card .bal-buy:active { transform: translateY(3px); box-shadow: 0 1px 0 #06788f; }
+    .bal-card .bal-buy.done { background: #2b3a44; color: #8fe8b0; box-shadow: none; cursor: default; }
+    .bal-card .bal-time { font-size: 0.66rem; margin-top: 6px; opacity: 0.85; }
+    @media (max-height: 500px) {
+      .bal-card { width: 220px; padding: 8px 10px; }
+      .bal-card .bal-name { font-size: 0.95rem; margin-bottom: 5px; }
+      .bal-card .bal-it { width: 46px; }
+      .bal-card .bal-it .bi { font-size: 1.3rem; }
+      .bal-card .bal-buy { font-size: 0.95rem; padding: 4px 18px; }
+      #bundleView.hscroll { padding-top: 6px !important; padding-bottom: 4px !important; }
+      .bal-card .bal-tag { display: none; }
+      .bal-card .bal-it .bn { display: none; }
+      .bal-card .bal-it { width: 40px; padding: 4px 2px; }
+      .bal-card .bal-items { margin-bottom: 4px; }
+      .bal-card .bal-price { margin-bottom: 3px; font-size: 0.75rem; }
+      .bal-card .bal-time { margin-top: 3px; font-size: 0.6rem; }
+    }
+    .bal-card.opening { animation: balShake 0.5s ease-in-out 2; }
+    @keyframes balShake {
+      0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg) scale(1.04); }
+      40% { transform: rotate(4deg) scale(1.06); } 60% { transform: rotate(-3deg) scale(1.04); } 80% { transform: rotate(2deg); }
+    }
+    /* otevření balíčku */
+    .bal-open {
+      position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(20,30,60,0.85), rgba(0,0,0,0.92)); color: #fff; cursor: pointer;
+      animation: balFade 0.25s ease-out;
+    }
+    @keyframes balFade { from { opacity: 0; } }
+    .bal-open .bo-title { font-size: clamp(1.3rem, 5vw, 2.2rem); font-weight: 900; color: #ffd23f; text-shadow: 0 0 18px rgba(255,210,63,0.6); margin-bottom: 18px; }
+    .bal-open .bo-row { display: flex; gap: clamp(10px, 3vw, 26px); flex-wrap: wrap; justify-content: center; }
+    .bal-open .bo-it {
+      width: clamp(84px, 18vw, 120px); padding: 10px 6px; border-radius: 18px; text-align: center;
+      background: rgba(255,255,255,0.08); border: 3px solid var(--r, #5fdc7a); box-shadow: 0 0 22px var(--r, #5fdc7a);
+      opacity: 0; transform: translateY(60px) scale(0.3) rotate(-20deg);
+      animation: boPop 0.55s cubic-bezier(.2,1.6,.4,1) forwards;
+    }
+    .bal-open .bo-it.r-vzacne { --r: #3bb4ff; } .bal-open .bo-it.r-epicke { --r: #c45cff; } .bal-open .bo-it.r-legendarni { --r: #ffd23f; }
+    .bal-open .bo-it .bi { font-size: clamp(2.2rem, 7vw, 3.4rem); display: block; }
+    .bal-open .bo-it .bn { font-size: 0.8rem; font-weight: 800; display: block; margin-top: 4px; }
+    @keyframes boPop { to { opacity: 1; transform: none; } }
+    .bal-open .bo-hint { margin-top: 20px; font-size: 0.85rem; opacity: 0; }
+    @keyframes boHint { to { opacity: 0.8; } }
+
 </style>
 </head>
 <body>
@@ -7262,8 +7378,10 @@
           <div class="shop-tabs" id="shopTabs">
             <button type="button" class="shop-tab active" data-tab="hadi">🐍 Hadi</button>
             <button type="button" class="shop-tab" data-tab="doplnky">🎩 Doplňky – nabídka</button>
+            <button type="button" class="shop-tab shop-tab-bal" data-tab="balicky">🎁 Balíčky</button>
           </div>
           <div class="shop-body">
+            <div id="bundleView" class="hidden hscroll"></div>
             <div id="accShopView" class="hidden hscroll">
               <section class="acc-sec acc-sec-info">
                 <div class="acc-deal" id="accDeal"></div>
@@ -7546,6 +7664,18 @@
         { id: 'prskavky', slot: 'stopa', icon: '🎇', name: 'Prskavková stopa', rarity: 'mytiske', price: 0, advent: true, colors: ['#fff6c0', '#ffd23f', '#ffffff', '#ffb300'] },
       ];
       const ACC_BY_ID = Object.fromEntries(ACCESSORIES.map((a) => [a.id, a]));
+
+      // 🎁 Balíčky: více doplňků najednou se slevou. Koupené věci se uloží jako obyčejné doplňky.
+      const BUNDLE_OFF = 0.4; // sleva 40 %
+      const BUNDLES = [
+        { id: 'start', name: 'Startovní balíček', icon: '🎁', theme: 't-start', tag: 'Pro nováčky', items: ['masle', 'bryle', 'sala'], always: true },
+        { id: 'zima', name: 'Zimní balíček', icon: '❄️', theme: 't-zima', tag: 'Jen v zimě', items: ['kulich', 'lyzarske', 'sala', 'snih'], winter: true },
+        { id: 'party', name: 'Párty balíček', icon: '🥳', theme: 't-party', tag: 'Balíček', items: ['party', 'nos', 'konfety'] },
+        { id: 'kovboj', name: 'Kovbojský balíček', icon: '🤠', theme: 't-kovboj', tag: 'Balíček', items: ['kovboj', 'knir', 'zvonecek'] },
+        { id: 'hrdina', name: 'Balíček superhrdiny', icon: '🦸', theme: 't-hrdina', tag: 'Epický balíček', items: ['maska', 'plast', 'blesky'] },
+        { id: 'kral', name: 'Královský balíček', icon: '👑', theme: 't-kral', tag: 'Legendární balíček', items: ['koruna', 'retez', 'zlate'] },
+        { id: 'diamant', name: 'Diamantový balíček', icon: '💎', theme: 't-diamant', tag: 'Nejvzácnější', items: ['diakoruna', 'robooci', 'diamanty'] },
+      ];
       let shopTab = 'hadi';
 
       const canvas = document.getElementById('game');
@@ -12124,7 +12254,8 @@
       function showShopMain() {
         shopView = 'main';
         updateShopOwned();
-        if (typeof setShopTab === 'function' && shopTab !== 'hadi') renderAccShop();
+        if (typeof setShopTab === 'function' && shopTab === 'doplnky') renderAccShop();
+        if (typeof renderBundles === 'function' && shopTab === 'balicky') renderBundles();
         shopMainView.classList.remove('hidden');
         shopWardrobeView.classList.add('hidden');
         shopGiftView.classList.add('hidden');
@@ -14114,8 +14245,105 @@
         document.querySelectorAll('#shopTabs .shop-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
         const hadi = tab === 'hadi';
         shopMainView.querySelector('.shop-content').classList.toggle('hidden', !hadi);
-        document.getElementById('accShopView').classList.toggle('hidden', hadi);
-        if (!hadi) renderAccShop();
+        document.getElementById('accShopView').classList.toggle('hidden', tab !== 'doplnky');
+        document.getElementById('bundleView').classList.toggle('hidden', tab !== 'balicky');
+        if (tab === 'doplnky') renderAccShop();
+        if (tab === 'balicky') {
+          renderBundles();
+          document.querySelector('#shopTabs .shop-tab-bal')?.classList.add('seen');
+        }
+      }
+
+      function bundleWinter() {
+        const m = new Date().getMonth();
+        return m === 11 || m === 0 || m === 1;
+      }
+
+      // Které balíčky jsou teď v obchodě: startovní (dokud ho nemáš), zimní (v zimě) a 2 střídavé
+      function bundlesNow() {
+        const done = (b) => b.items.every((id) => accOwned.includes(id));
+        const list = BUNDLES.filter((b) => (b.always && !done(b)) || (b.winter && bundleWinter() && !done(b)));
+        const rot = BUNDLES.filter((b) => !b.always && !b.winter);
+        const p = accOfferPeriod();
+        list.push(rot[p % rot.length], rot[(p + 2) % rot.length]);
+        return list;
+      }
+
+      function bundleCost(b) {
+        const missing = b.items.filter((id) => !accOwned.includes(id));
+        const full = missing.reduce((n, id) => n + ACC_BY_ID[id].price, 0);
+        const price = Math.ceil((full * (1 - BUNDLE_OFF)) / 5) * 5;
+        return { missing, full, price };
+      }
+
+      function renderBundles() {
+        const view = document.getElementById('bundleView');
+        if (!view) return;
+        view.replaceChildren();
+        bundlesNow().forEach((b) => {
+          const { missing, full, price } = bundleCost(b);
+          const card = document.createElement('div');
+          card.className = `bal-card ${b.theme}`;
+          card.dataset.bundle = b.id;
+          const items = b.items.map((id) => {
+            const a = ACC_BY_ID[id];
+            return `<div class="bal-it r-${a.rarity}${accOwned.includes(id) ? ' have' : ''}"><span class="bi">${a.icon}</span><span class="bn">${a.name}</span></div>`;
+          }).join('');
+          const time = b.always ? '' : b.winter ? '❄️ jen do konce zimy' : `⏳ zmizí za <span class="bal-left">${accDealTimeLeft()}</span>`;
+          card.innerHTML = `${missing.length ? '<div class="bal-sale">−40 %</div>' : ''}
+            <div class="bal-tag">${b.tag}</div>
+            <div class="bal-name">${b.icon} ${b.name}</div>
+            <div class="bal-items">${items}</div>
+            ${missing.length ? `<div class="bal-price"><s>${full} 💎</s></div>` : ''}
+            <button type="button" class="bal-buy${missing.length ? '' : ' done'}">${missing.length ? `${price} 💎` : '✔ Koupeno'}</button>
+            ${time ? `<div class="bal-time">${time}</div>` : ''}`;
+          if (missing.length) card.querySelector('.bal-buy').addEventListener('click', () => buyBundle(b.id));
+          view.append(card);
+        });
+        if (window.snakeTrNow) window.snakeTrNow(view);
+      }
+
+      function buyBundle(id) {
+        const b = BUNDLES.find((x) => x.id === id);
+        if (!b || !bundlesNow().includes(b)) return;
+        const { missing, price } = bundleCost(b);
+        if (!missing.length) return;
+        if (diamanty < price) {
+          showShopMessage(`Nemáš dost diamantů – potřebuješ ${price} 💎.`);
+          return;
+        }
+        diamanty -= price;
+        missing.forEach((aid) => {
+          accOwned.push(aid);
+          accOn[ACC_BY_ID[aid].slot] = aid; // rovnou nasadit
+        });
+        dailyEvent('buy');
+        saveProgress();
+        refreshCurrencyUI();
+        updatePlayerNameDisplay();
+        const card = document.querySelector(`#bundleView .bal-card[data-bundle="${id}"]`);
+        if (card) card.classList.add('opening');
+        setTimeout(() => {
+          renderBundles();
+          showBundleOpen(b, missing);
+        }, card ? 1000 : 0);
+      }
+
+      // Balíček se otevře a věci z něj vyletí jedna po druhé
+      function showBundleOpen(b, ids) {
+        const ov = document.createElement('div');
+        ov.className = 'bal-open';
+        ov.innerHTML = `<div class="bo-title">${b.icon} ${b.name}</div><div class="bo-row">${ids.map((id, i) => {
+          const a = ACC_BY_ID[id];
+          return `<div class="bo-it r-${a.rarity}" style="animation-delay:${0.15 + i * 0.35}s"><span class="bi">${a.icon}</span><span class="bn">${a.name}</span></div>`;
+        }).join('')}</div><div class="bo-hint">Všechno máš nasazené 👕 · klepni pro pokračování</div>`;
+        const hint = ov.querySelector('.bo-hint');
+        hint.style.animation = `boHint 0.4s ${0.4 + ids.length * 0.35}s forwards`;
+        document.body.append(ov);
+        if (window.snakeTrNow) window.snakeTrNow(ov);
+        ids.forEach((id, i) => setTimeout(() => { try { playGeDing(i); } catch (e) {} }, 150 + i * 350));
+        const close = () => { ov.remove(); showShopMessage(`Balíček otevřen: ${b.icon} ${b.name}!`); };
+        setTimeout(() => ov.addEventListener('click', close, { once: true }), 500);
       }
 
       function renderAccShop() {
@@ -14244,6 +14472,14 @@
         }
         const el = document.getElementById('accTimeLeft');
         if (el) el.textContent = accDealTimeLeft();
+      }, 15000);
+      // Balíčky: odpočet a výměna, když skončí
+      let balShownPeriod = accOfferPeriod();
+      setInterval(() => {
+        const view = document.getElementById('bundleView');
+        if (!view || view.classList.contains('hidden') || !shopOverlay.classList.contains('visible')) return;
+        if (accOfferPeriod() !== balShownPeriod) { balShownPeriod = accOfferPeriod(); renderBundles(); return; }
+        view.querySelectorAll('.bal-left').forEach((el) => { el.textContent = accDealTimeLeft(); });
       }, 15000);
 
       document.getElementById('shopTabs').addEventListener('click', (e) => {
