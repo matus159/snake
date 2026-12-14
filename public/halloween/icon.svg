@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="146" y1="170" x2="366" y2="512">
+      <stop offset="0" stop-color="hsl(0,92%,58%)"/>
+      <stop offset="0.2" stop-color="hsl(45,92%,58%)"/>
+      <stop offset="0.4" stop-color="hsl(120,92%,58%)"/>
+      <stop offset="0.6" stop-color="hsl(190,92%,58%)"/>
+      <stop offset="0.8" stop-color="hsl(250,92%,62%)"/>
+      <stop offset="1" stop-color="hsl(310,92%,60%)"/>
+    </linearGradient>
+    <clipPath id="bg">
+      <rect width="512" height="512" rx="96"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#bg)">
+    <rect width="512" height="512" fill="#1a0f2a"/>
+    <circle cx="84" cy="84" r="50" fill="#ffe08a"/>
+    <circle cx="108" cy="70" r="46" fill="#1a0f2a"/>
+    <path d="M400 110 q12-18 24 0 q12-18 24 0 q-12-6-24 10 q-12-16-24-10z" fill="#000" stroke="#6b4a9a" stroke-width="3"/>
+    <rect x="146" y="402" width="220" height="220" rx="22" fill="url(#rainbow)"/>
+    <rect x="146" y="170" width="220" height="220" rx="22" fill="url(#rainbow)"/>
+    <circle cx="256" cy="280" r="44" fill="#000"/>
+    <circle cx="270" cy="266" r="11" fill="#fff"/>
+    <path d="M256 20 Q300 60 330 186 L182 186 Q208 90 256 20 Z" fill="#4b2a7a" stroke="#2a1450" stroke-width="6"/>
+    <rect x="186" y="150" width="140" height="26" fill="#ff8a1e"/>
+    <ellipse cx="256" cy="190" rx="150" ry="22" fill="#4b2a7a" stroke="#2a1450" stroke-width="6"/>
+    <g transform="translate(428 432)">
+      <ellipse rx="62" ry="50" fill="#ff8a1e" stroke="#b3500a" stroke-width="5"/>
+      <ellipse rx="24" ry="50" fill="none" stroke="#b3500a" stroke-width="4"/>
+      <rect x="-6" y="-66" width="12" height="20" rx="4" fill="#3c8a2e"/>
+      <path d="M-34 -12 l14 -16 l14 16z M6 -12 l14 -16 l14 16z M-34 14 q34 26 68 0 l-10 4 l-8 -8 l-8 8 l-8 -8 l-8 8 l-8 -8 l-8 8z" fill="#3a1a00"/>
+    </g>
+  </g>
+</svg>
