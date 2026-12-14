@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.30">
+  <meta name="snake-version" content="2.0.31">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -6978,6 +6978,44 @@
     .bal-open .bo-hint { margin-top: 20px; font-size: 0.85rem; opacity: 0; }
     @keyframes boHint { to { opacity: 0.8; } }
 
+
+    /* ✨ Lesk přes karty v obchodě: čím vzácnější věc, tím víc se leskne */
+    .shop-skin-box::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent); }
+    .acc-item::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+      background: linear-gradient(115deg, transparent 38%, var(--shine, rgba(255,255,255,0.22)) 50%, transparent 62%) no-repeat;
+      background-size: 300% 100%; background-position: 150% 0;
+      animation: accShine var(--shine-t, 6s) ease-in-out infinite; animation-delay: var(--shine-d, 0s);
+      mix-blend-mode: screen;
+    }
+    @keyframes accShine { 0%, 62% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+    .acc-item.r-bezne { --shine: rgba(255,255,255,0.2); --shine-t: 6.5s; }
+    .acc-item.r-vzacne { --shine: rgba(170,225,255,0.38); --shine-t: 5.2s; }
+    .acc-item.r-epicke { --shine: rgba(235,180,255,0.5); --shine-t: 4.2s; }
+    .acc-item.r-legendarni { --shine: rgba(255,240,170,0.7); --shine-t: 3.2s; }
+    .acc-item.r-mytiske { --shine: rgba(255,190,200,0.75); --shine-t: 2.6s; }
+    .acc-grid .acc-item:nth-child(2n) { --shine-d: 0.7s; }
+    .acc-grid .acc-item:nth-child(3n) { --shine-d: 1.5s; }
+    .acc-grid .acc-item:nth-child(4n) { --shine-d: 2.2s; }
+    /* legendární a mýtické mají kolem sebe jiskřičky */
+    .acc-item.r-legendarni::before, .acc-item.r-mytiske::before {
+      content: ''; position: absolute; inset: -6px; pointer-events: none; z-index: 3;
+      background:
+        radial-gradient(circle, #fff 0 1.5px, var(--r) 2.5px, transparent 4px) 8% 12% / 14px 14px no-repeat,
+        radial-gradient(circle, #fff 0 1.5px, var(--r) 2.5px, transparent 4px) 92% 30% / 14px 14px no-repeat,
+        radial-gradient(circle, #fff 0 1px, var(--r) 2px, transparent 3.5px) 14% 78% / 12px 12px no-repeat,
+        radial-gradient(circle, #fff 0 1px, var(--r) 2px, transparent 3.5px) 86% 88% / 12px 12px no-repeat,
+        radial-gradient(circle, #fff 0 1px, transparent 3px) 50% 2% / 10px 10px no-repeat;
+      animation: accSpark 1.8s ease-in-out infinite;
+    }
+    .acc-item.r-mytiske::before { animation-duration: 1.2s; }
+    @keyframes accSpark { 0%, 100% { opacity: 0.25; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.03); } }
+    .acc-item.r-legendarni .acc-icon, .acc-item.r-mytiske .acc-icon { filter: drop-shadow(0 0 6px var(--r)); }
+    /* balíčky: lesk podle toho, jak vzácný balíček je */
+    .bal-card.t-kral::before, .bal-card.t-diamant::before { background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.45) 50%, transparent 60%); animation-duration: 2.4s; }
+    @media (prefers-reduced-motion: reduce) {
+      .acc-item::after, .acc-item::before, .shop-skin-box::after { animation: none !important; }
+    }
 </style>
 </head>
 <body>
