@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.28">
+  <meta name="snake-version" content="2.0.29">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -6923,7 +6923,7 @@
     .bal-card .bal-it.have { opacity: 0.4; }
     .bal-card .bal-it.have::after { content: '✔'; position: absolute; top: -6px; right: -4px; font-size: 0.8rem; color: #5fdc7a; }
     .bal-card .bal-price { font-size: 0.85rem; margin-bottom: 6px; }
-    .bal-card .bal-price s { opacity: 0.65; margin-right: 6px; }
+    .bal-card .bal-price s { margin-right: 6px; }
     .bal-card .bal-buy {
       font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; border: 0; border-radius: 999px;
       padding: 6px 22px; color: #10202a; background: linear-gradient(180deg, #7dffcf, #00d9ff);
@@ -6931,6 +6931,10 @@
     }
     .bal-card .bal-buy:active { transform: translateY(3px); box-shadow: 0 1px 0 #06788f; }
     .bal-card .bal-buy.done { background: #2b3a44; color: #8fe8b0; box-shadow: none; cursor: default; }
+    /* černé obtažení písma + tmavé písmo = černá čísla → na tlačítku bílé */
+    .bal-card .bal-buy { color: #fff !important; }
+    .bal-card .bal-buy.done { color: #8fe8b0 !important; }
+    .bal-card .bal-price s { color: #ffe1e6 !important; font-weight: 800; font-size: 0.95rem; -webkit-text-stroke: 0 !important; text-shadow: 0 1px 2px rgba(0,0,0,0.7) !important; text-decoration-color: #ff3d6e; text-decoration-thickness: 3px; }
     .bal-card .bal-time { font-size: 0.66rem; margin-top: 6px; opacity: 0.85; }
     @media (max-height: 500px) {
       .bal-card { width: 220px; padding: 8px 10px; }
@@ -6943,7 +6947,8 @@
       .bal-card .bal-it .bn { display: none; }
       .bal-card .bal-it { width: 40px; padding: 4px 2px; }
       .bal-card .bal-items { margin-bottom: 4px; }
-      .bal-card .bal-price { margin-bottom: 3px; font-size: 0.75rem; }
+      .bal-card .bal-price { margin-bottom: 3px; }
+      .bal-card .bal-price s { font-size: 0.85rem; }
       .bal-card .bal-time { margin-top: 3px; font-size: 0.6rem; }
     }
     .bal-card.opening { animation: balShake 0.5s ease-in-out 2; }
