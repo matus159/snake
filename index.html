@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.31">
+  <meta name="snake-version" content="2.0.32">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -15617,9 +15617,16 @@
         return month === 12 && day <= 26; // ještě pár dní po Vánocích je vidět, co kdo otevřel
       }
 
+      // Výjimka od majitele hry: tito hráči si můžou dodatečně otevřít propadlé okénko.
+      const ADVENT_CATCHUP = { adamini: [2] };
+      function adventCatchup(day) {
+        const days = ADVENT_CATCHUP[getProfileId(playerName)];
+        return !!days && days.includes(day) && !adventOpened.includes(day) && day <= adventDayIndex();
+      }
+
       function adventState(day) {
         if (adventOpened.includes(day)) return 'opened';
-        if (adventToday() === day) return 'today';
+        if (adventToday() === day || adventCatchup(day)) return 'today';
         if (TEST_SITE) return 'future';
         if (day < adventDayIndex()) return 'missed';
         return 'future';
@@ -15651,7 +15658,8 @@
         if (!btn) return;
         btn.hidden = !adventVisible() || !playerName;
         const today = adventToday();
-        document.getElementById('adventDot').hidden = !(today && !adventOpened.includes(today));
+        const catchup = (ADVENT_CATCHUP[getProfileId(playerName)] || []).some(adventCatchup);
+        document.getElementById('adventDot').hidden = !((today && !adventOpened.includes(today)) || catchup);
       }
 
       function renderAdvent() {
@@ -15742,7 +15750,7 @@
       }
 
       function openAdventDay(day) {
-        if (adventToday() !== day || adventOpened.includes(day)) return;
+        if ((adventToday() !== day && !adventCatchup(day)) || adventOpened.includes(day)) return;
         const r = ADVENT_REWARDS[day - 1];
         if (r.dia) diamanty += r.dia;
         if (r.egg) freeEggs += r.egg;
