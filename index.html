@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.32">
+  <meta name="snake-version" content="2.0.33">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -15618,10 +15618,12 @@
       }
 
       // Výjimka od majitele hry: tito hráči si můžou dodatečně otevřít propadlé okénko.
-      const ADVENT_CATCHUP = { adamini: [2] };
+      // okénko: null = kdykoliv, číslo = jen v ten den prosince
+      const ADVENT_CATCHUP = { adamini: { 2: null, 17: 22, 18: 22, 19: 22 } };
       function adventCatchup(day) {
         const days = ADVENT_CATCHUP[getProfileId(playerName)];
-        return !!days && days.includes(day) && !adventOpened.includes(day) && day <= adventDayIndex();
+        if (!days || !(day in days) || adventOpened.includes(day) || day > adventDayIndex()) return false;
+        return days[day] === null || days[day] === adventDayIndex();
       }
 
       function adventState(day) {
@@ -15658,7 +15660,7 @@
         if (!btn) return;
         btn.hidden = !adventVisible() || !playerName;
         const today = adventToday();
-        const catchup = (ADVENT_CATCHUP[getProfileId(playerName)] || []).some(adventCatchup);
+        const catchup = Object.keys(ADVENT_CATCHUP[getProfileId(playerName)] || {}).map(Number).some(adventCatchup);
         document.getElementById('adventDot').hidden = !((today && !adventOpened.includes(today)) || catchup);
       }
 
