@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Změna verze = hráčům s otevřenou hrou se ukáže „Upravování“ a hra se načte znovu. -->
-  <meta name="snake-version" content="2.0.33">
+  <meta name="snake-version" content="2.0.34">
   <title>Had – sbírej kostky | Hra had zdarma online</title>
   <!-- Pro Google a náhled odkazu ve zprávách (do hry nezasahuje) -->
   <meta name="description" content="Had – sbírej kostky: česká hra had (snake) zdarma online v prohlížeči. Sbírej kostky, rosti, hraj s kamarády, zombie mód, obchod s hady a doplňky, žebříček. Mobil i PC, bez stahování.">
@@ -7978,12 +7978,7 @@
         vanocni: 'Vánoční',
       };
       // Vánoční had (jen z adventního kalendáře, okénko 24. 12.): 11 bodů za kostku,
-      // od 24. do 26. 12. místo toho 3 💎 za kostku.
-      function isChristmasBonus(now = new Date()) {
-        const [month, day] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', month: '2-digit', day: '2-digit' })
-          .format(now).split('-').map(Number);
-        return month === 12 && day >= 24 && day <= 26;
-      }
+      // místo toho dává 3 💎 za každou kostku (i po Vánocích).
       // Duhový anděl a Čert: jen kolem Mikuláše (5.–7. prosince, český čas) – zdarma, každá snězená
       // kostka dá 3 💎. Jindy je hráč nevidí ani nemůže použít.
       const MIKULAS_SKINS = ['angel', 'devil'];
@@ -11236,7 +11231,7 @@
           const scoreBefore = gameScore;
           const skinScore = SKIN_SCORE_PER_KOSTKA[equippedSkin] || 1;
           if ((MIKULAS_SKINS.includes(equippedSkin) && skinAvailable(equippedSkin))
-            || (equippedSkin === 'vanocni' && isChristmasBonus())) {
+            || equippedSkin === 'vanocni') {
             // Mikulášští hadi: každá kostka rovnou 3 💎 (taco ještě svůj 💎 navíc)
             diamanty += MIKULAS_DIAMANTY_PER_KOSTKA + (eaten.taco ? TACO_DIAMANTY : 0);
             addGameScore(1);
@@ -13398,7 +13393,7 @@
         ['fakt', 'Na kole štěstí je políčko, které ti dá všechny hady najednou 🎡.', 'The wheel of fortune has a slot that gives you all the snakes at once 🎡.', 'Na kolese šťastia je políčko, ktoré ti dá všetky hady naraz 🎡.'],
         ['fakt', 'Hra Had vznikla 2. listopadu 2026 a od té doby dostala přes 300 vylepšení 🛠️.', 'Snake was created on 2 November 2026 and has had over 300 improvements since 🛠️.', 'Hra Had vznikla 2. novembra 2026 a odvtedy dostala cez 300 vylepšení 🛠️.'],
         ['fakt', 'Duhový anděl a Čert existují jen 3 dny v roce – kolem Mikuláše 😇😈.', 'The Rainbow angel and the Devil exist only 3 days a year – around St. Nicholas Day 😇😈.', 'Dúhový anjel a Čert existujú len 3 dni v roku – okolo Mikuláša 😇😈.'],
-        ['fakt', 'O Vánocích (24.–26. 12.) dá vánoční had za každou kostku 3 💎 🎄.', 'At Christmas (24–26 Dec) the Christmas snake gives 3 💎 for every cube 🎄.', 'Na Vianoce (24.–26. 12.) dá vianočný had za každú kocku 3 💎 🎄.'],
+        ['fakt', 'Vánoční had dá za každou kostku 3 💎 – i po Vánocích 🎄.', 'The Christmas snake gives 3 💎 for every cube – even after Christmas 🎄.', 'Vianočný had dá za každú kocku 3 💎 – aj po Vianociach 🎄.'],
         ['fakt', 'Denních úkolů je 21 druhů – každý den dostaneš jiné 3 ✅.', 'There are 21 kinds of daily quests – every day you get a different 3 ✅.', 'Denných úloh je 21 druhov – každý deň dostaneš iné 3 ✅.'],
         ['fakt', 'Hra umí česky, slovensky i anglicky – jazyk změníš v menu 🌐.', 'The game speaks Czech, Slovak and English – change the language in the menu 🌐.', 'Hra vie po česky, po slovensky aj po anglicky – jazyk zmeníš v menu 🌐.'],
         ['tip', 'Duhový had dá za každou kostku 10 bodů = 2 💎 za jedinou kostku!', 'The rainbow snake gives 10 points per cube = 2 💎 for a single cube!', 'Dúhový had dá za každú kocku 10 bodov = 2 💎 za jedinú kocku!'],
